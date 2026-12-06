@@ -113,8 +113,7 @@ def main() -> None:
               "**patching observed misses does not buy generalisation**; each new set of paraphrases exposes a new set of misses.", ""]
     if det:
         L.append(f"Policy `{det['policy_version']}` (hash `{det['policy_hash'][:12]}`), mode: {det['mode']}. Semantic/classifier modes are NOT reported: "
-                 "no classifier is shipped and the LLM adapter has no live client.
-")
+                 "no classifier is shipped and the LLM adapter has no live client.\n")
         for p in det["pools"]:
             L += det_table(p)
     else:

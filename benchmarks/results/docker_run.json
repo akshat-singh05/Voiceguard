@@ -1,0 +1,10 @@
+{
+ "commit": "803f3ce",
+ "docker": "29.9.2 (Docker Desktop, Windows, 8 CPU / 4 GB VM)",
+ "build_s": 25.6,
+ "run_s": 35.9,
+ "total_s": 61.6,
+ "run_exit": 0,
+ "summary": "1500 simulated calls + 6 hostile/duplicate records: 1500 COMPLETED, 4 rejected recorded, 1 conflicting resubmission, INVARIANT SCAN: ALL 10 HOLD",
+ "note": "Base image was already cached for this run. An earlier cold run (base image pulled from the registry, commit 25a04eb) measured build 59.7 s + run 28.1 s = 87.8 s, so a cold total is about 90-100 s. GNU make itself was not executed (blocked by a local application-control policy); the two docker commands the Makefile wraps were run directly."
+}
