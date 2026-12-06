@@ -30,7 +30,8 @@ def thr(a):
     if not a:
         return "not run"
     v = a["throughput_per_s"]
-    return f"{v['median']:.0f} ({v['min']:.0f}-{v['max']:.0f})"
+    n = a.get("repeats", 3)
+    return f"{v['median']:.0f} ({v['min']:.0f}-{v['max']:.0f})" + ("" if n == 3 else f" [only {n} runs: deadline]")
 
 
 def build() -> tuple[str, str]:
