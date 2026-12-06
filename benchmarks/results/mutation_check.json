@@ -1,0 +1,77 @@
+[
+ {
+  "disabled": "_inv01",
+  "caught": true,
+  "failing_tests": [
+   "test_inv01_checker_detects_empty_id"
+  ]
+ },
+ {
+  "disabled": "_inv02",
+  "caught": true,
+  "failing_tests": [
+   "test_inv02_checker_detects_payload_tampering",
+   "test_inv02_checker_detects_missing_trigger"
+  ]
+ },
+ {
+  "disabled": "_inv03",
+  "caught": true,
+  "failing_tests": [
+   "test_inv03_checker_detects_call_without_job",
+   "test_inv03_checker_detects_call_resting_in_received"
+  ]
+ },
+ {
+  "disabled": "_inv04",
+  "caught": true,
+  "failing_tests": [
+   "test_inv04_checker_detects_illegal_transition_in_trail",
+   "test_inv04_checker_detects_status_changed_without_audit"
+  ]
+ },
+ {
+  "disabled": "_inv05",
+  "caught": true,
+  "failing_tests": [
+   "test_inv05_checker_detects_call_job_status_disagreement"
+  ]
+ },
+ {
+  "disabled": "_inv06",
+  "caught": true,
+  "failing_tests": [
+   "test_inv06_checker_detects_missing_evaluation",
+   "test_inv06_checker_detects_evaluation_on_unevaluated_call"
+  ]
+ },
+ {
+  "disabled": "_inv07_08",
+  "caught": true,
+  "failing_tests": [
+   "test_inv07_checker_detects_out_of_range_score",
+   "test_inv07_checker_detects_severity_below_findings",
+   "test_inv08_checker_detects_dropped_finding",
+   "test_inv08_checker_detects_critical_below_floor",
+   "test_inv08_checker_detects_critical_severity_lowered_to_high"
+  ]
+ },
+ {
+  "disabled": "_inv09",
+  "caught": true,
+  "failing_tests": [
+   "test_inv09_checker_detects_completed_but_degraded",
+   "test_inv09_checker_detects_needs_review_without_reason",
+   "test_inv09_checker_detects_failed_without_error"
+  ]
+ },
+ {
+  "disabled": "_inv10",
+  "caught": true,
+  "failing_tests": [
+   "test_inv10_checker_detects_deleted_audit_row",
+   "test_inv10_checker_detects_violation_linked_to_wrong_audit_row",
+   "test_inv10_checker_detects_missing_append_only_trigger"
+  ]
+ }
+]

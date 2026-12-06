@@ -1,0 +1,284 @@
+{
+ "environment": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "sqlite": "3.49.1",
+  "cpu_count_logical": 8,
+  "workers": 1,
+  "worker_model": "threads (GIL-bound for the rule engine)",
+  "cpu_count_physical": 4,
+  "ram_gb": 7.8,
+  "cpu_model": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+  "git_commit": "21a299bd8bcca8c548d824889040bedf0122cfeb"
+ },
+ "data": "SIMULATED (src/synth pool A), rules-only evaluation",
+ "measured_not_projected": true,
+ "tiers": [
+  {
+   "n": 1000,
+   "profile": "max",
+   "repeats": 3,
+   "aggregate": {
+    "throughput_per_s": {
+     "median": 73.8,
+     "min": 73.3,
+     "max": 77.9
+    },
+    "ingest_per_s": {
+     "median": 278.6,
+     "min": 229.3,
+     "max": 280.7
+    },
+    "wall_s": {
+     "median": 13.54,
+     "min": 12.83,
+     "max": 13.64
+    },
+    "end_to_end.p50_ms": {
+     "median": 5965.532,
+     "min": 5808.044,
+     "max": 6683.88
+    },
+    "end_to_end.p95_ms": {
+     "median": 8898.154,
+     "min": 8806.874,
+     "max": 9733.333
+    },
+    "end_to_end.p99_ms": {
+     "median": 9157.041,
+     "min": 9090.572,
+     "max": 9982.579
+    },
+    "queue_delay.p50_ms": {
+     "median": 5956.775,
+     "min": 5802.11,
+     "max": 6679.222
+    },
+    "queue_delay.p99_ms": {
+     "median": 9151.748,
+     "min": 9084.568,
+     "max": 9977.806
+    },
+    "processing.p50_ms": {
+     "median": 4.972,
+     "min": 4.578,
+     "max": 4.999
+    },
+    "processing.p95_ms": {
+     "median": 15.888,
+     "min": 15.797,
+     "max": 16.065
+    },
+    "processing.p99_ms": {
+     "median": 25.13,
+     "min": 20.054,
+     "max": 26.031
+    },
+    "rule_eval_cpu.p50_ms": {
+     "median": 2.355,
+     "min": 2.338,
+     "max": 2.452
+    },
+    "rule_eval_cpu.p99_ms": {
+     "median": 5.498,
+     "min": 4.701,
+     "max": 6.215
+    },
+    "ingest_latency.p95_ms": {
+     "median": 5.3,
+     "min": 4.811,
+     "max": 11.975
+    },
+    "error_rate": {
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "all_invariants_ok": true,
+    "all_drained": true
+   },
+   "runs": [
+    {
+     "n": 1000,
+     "profile": "max",
+     "seed": 100,
+     "drained": true,
+     "wall_s": 13.64,
+     "throughput_per_s": 73.3,
+     "ingest_per_s": 280.7,
+     "ingest_latency": {
+      "mean_ms": 3.559,
+      "p50_ms": 2.498,
+      "p95_ms": 5.3,
+      "p99_ms": 22.787,
+      "max_ms": 220.948
+     },
+     "end_to_end": {
+      "mean_ms": 6011.025,
+      "p50_ms": 5965.532,
+      "p95_ms": 9733.333,
+      "p99_ms": 9982.579,
+      "max_ms": 10085.119
+     },
+     "queue_delay": {
+      "mean_ms": 6005.142,
+      "p50_ms": 5956.775,
+      "p95_ms": 9729.67,
+      "p99_ms": 9977.806,
+      "max_ms": 10082.59
+     },
+     "processing": {
+      "mean_ms": 5.883,
+      "p50_ms": 4.999,
+      "p95_ms": 16.065,
+      "p99_ms": 25.13,
+      "max_ms": 45.573
+     },
+     "rule_eval_cpu": {
+      "mean_ms": 2.632,
+      "p50_ms": 2.452,
+      "p95_ms": 4.064,
+      "p99_ms": 5.498,
+      "max_ms": 7.522
+     },
+     "success_rate": 1.0,
+     "error_rate": 0.0,
+     "by_status": {
+      "COMPLETED": 1000
+     },
+     "ingest_outcomes": {
+      "CREATED": 1000
+     },
+     "worker_counters": {
+      "claimed": 1000,
+      "completed": 1000
+     },
+     "invariants_ok": true,
+     "invariant_summary": "all 10 hold",
+     "verify_seconds": 0.05,
+     "db_size_mb": 7.5
+    },
+    {
+     "n": 1000,
+     "profile": "max",
+     "seed": 101,
+     "drained": true,
+     "wall_s": 13.54,
+     "throughput_per_s": 73.8,
+     "ingest_per_s": 229.3,
+     "ingest_latency": {
+      "mean_ms": 4.357,
+      "p50_ms": 2.594,
+      "p95_ms": 11.975,
+      "p99_ms": 38.305,
+      "max_ms": 213.217
+     },
+     "end_to_end": {
+      "mean_ms": 6249.673,
+      "p50_ms": 6683.88,
+      "p95_ms": 8806.874,
+      "p99_ms": 9090.572,
+      "max_ms": 9148.72
+     },
+     "queue_delay": {
+      "mean_ms": 6243.8,
+      "p50_ms": 6679.222,
+      "p95_ms": 8802.859,
+      "p99_ms": 9084.568,
+      "max_ms": 9148.72
+     },
+     "processing": {
+      "mean_ms": 5.873,
+      "p50_ms": 4.972,
+      "p95_ms": 15.888,
+      "p99_ms": 26.031,
+      "max_ms": 122.789
+     },
+     "rule_eval_cpu": {
+      "mean_ms": 2.543,
+      "p50_ms": 2.355,
+      "p95_ms": 4.029,
+      "p99_ms": 6.215,
+      "max_ms": 9.935
+     },
+     "success_rate": 1.0,
+     "error_rate": 0.0,
+     "by_status": {
+      "COMPLETED": 1000
+     },
+     "ingest_outcomes": {
+      "CREATED": 1000
+     },
+     "worker_counters": {
+      "claimed": 1000,
+      "completed": 1000
+     },
+     "invariants_ok": true,
+     "invariant_summary": "all 10 hold",
+     "verify_seconds": 0.05,
+     "db_size_mb": 8.2
+    },
+    {
+     "n": 1000,
+     "profile": "max",
+     "seed": 102,
+     "drained": true,
+     "wall_s": 12.83,
+     "throughput_per_s": 77.9,
+     "ingest_per_s": 278.6,
+     "ingest_latency": {
+      "mean_ms": 3.586,
+      "p50_ms": 2.508,
+      "p95_ms": 4.811,
+      "p99_ms": 25.046,
+      "max_ms": 151.903
+     },
+     "end_to_end": {
+      "mean_ms": 5760.731,
+      "p50_ms": 5808.044,
+      "p95_ms": 8898.154,
+      "p99_ms": 9157.041,
+      "max_ms": 9241.156
+     },
+     "queue_delay": {
+      "mean_ms": 5755.413,
+      "p50_ms": 5802.11,
+      "p95_ms": 8885.225,
+      "p99_ms": 9151.748,
+      "max_ms": 9236.041
+     },
+     "processing": {
+      "mean_ms": 5.318,
+      "p50_ms": 4.578,
+      "p95_ms": 15.797,
+      "p99_ms": 20.054,
+      "max_ms": 63.247
+     },
+     "rule_eval_cpu": {
+      "mean_ms": 2.434,
+      "p50_ms": 2.338,
+      "p95_ms": 3.458,
+      "p99_ms": 4.701,
+      "max_ms": 8.014
+     },
+     "success_rate": 1.0,
+     "error_rate": 0.0,
+     "by_status": {
+      "COMPLETED": 1000
+     },
+     "ingest_outcomes": {
+      "CREATED": 1000
+     },
+     "worker_counters": {
+      "claimed": 1000,
+      "completed": 1000
+     },
+     "invariants_ok": true,
+     "invariant_summary": "all 10 hold",
+     "verify_seconds": 0.06,
+     "db_size_mb": 7.4
+    }
+   ]
+  }
+ ]
+}
