@@ -64,6 +64,12 @@ def environment(workers: int) -> dict:
     except ImportError:
         pass
     env["cpu_model"] = platform.processor()
+    try:
+        import subprocess
+
+        env["git_commit"] = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5).stdout.strip() or None
+    except Exception:  # noqa: BLE001 - best effort metadata
+        env["git_commit"] = None
     return env
 
 

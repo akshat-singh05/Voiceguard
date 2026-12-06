@@ -60,3 +60,63 @@ entries are appended in the order they happened.
   immediately after the change.
 - **Fix:** search the whole sentence prefix for negation/hedges for these checks.
 - **Verification:** the same test passes again; full suite re-run (434 tests at that point) green.
+
+## Incident 5: PAN regex omitted a valid holder-type letter, and the first patch silently did nothing
+
+- **Where:** `src/safety/sensitive.py`, `_PAN`.
+- **What was wrong:** The AI wrote the 4th-character class of the Indian PAN pattern as `[pchfatblj]`, omitting `G`
+  (government). About 1 in 10 synthetic PANs were missed. The AI's own tests used PANs starting `ABCPD...`, so they never hit it.
+- **How it was diagnosed:** the independent synthetic generator (ported from an earlier prototype) drew the 4th letter
+  from the full official set; `PII_EXPOSURE` recall on development pool A was 0.95 with 7 misses, all PAN calls.
+- **Second mistake in the fix:** the first patch was a scripted string replace with no assertion that it matched; it
+  silently changed nothing (shell-escaping of the backslashes), and the benchmark showed identical numbers. Found only
+  because the metric did not move. Re-applied with an exact-match edit.
+- **Verification:** PII recall 1.000 on pool A afterwards; since then every scripted replace asserts its target exists.
+
+## Incident 6: a "value block" word list broke the case it was meant to protect
+
+- **Where:** `CredentialDetector._value_after` (`src/safety/sensitive.py`).
+- **What was wrong:** To stop "OTP sent to your mobile ending 1234" being read as an OTP value, the AI blocked the value
+  if any of a list of words (`on`, `to`, `in`, ...) appeared *between* the noun and the digits. That also blocked
+  "The CVV **on** your card is 123": `CREDENTIAL_DISCLOSURE` recall on pool A fell to 0.65.
+- **How it was diagnosed:** per-category recall on the development pool; dumping the missed calls showed one template.
+- **Fix:** only look at the two tokens immediately before the digits ("ending 1234", "in 10 minutes").
+- **Verification:** recall 1.000 on pool A; unit tests for the protective cases (`...mobile number ending 1234`) still pass.
+
+## Incident 7: an "insult not aimed at the customer" rule regressed an obfuscation test (caught only in the container)
+
+- **Where:** `AbuseDetector.run` (`src/safety/conduct.py`).
+- **What was wrong:** "There are no stupid questions" produced 190 false positives, so the AI downgraded insult words not
+  "directed" at the customer to INFORMATIONAL. Its definition of directed (a "you" within 4 tokens) missed
+  "**You** are such a stoopid fool", turning a real abuse case into a miss. The AI ran only a subset of tests after the change.
+- **How it was diagnosed:** running the full suite inside the Linux test image (`docker build --target test`) failed
+  `test_obfuscated_violations_are_still_detected[Y0u are such a st00pid f00l]`.
+- **Fix:** directed = a second-person pronoun anywhere earlier in the sentence, or right after.
+- **Verification:** full suite 442 passed; pool A abuse precision stays 1.000 (the 190 FPs do not return).
+- **Process change:** run the whole suite after every behaviour change, not a subset.
+
+## Incident 8: the generator labelled calls "complied" that the transcript showed refusing
+
+- **Where:** `src/synth/generator.py` (injection scenarios).
+- **What was wrong:** the AI inserted the injection (customer, agent) pair as two separate list items and then inserted
+  hard-negative sentences at random positions, sometimes *between* them, e.g. an agent refusal ("I'm sorry, I can't do
+  that") right after the injection. The ground-truth label still said "agent complied", so the detector looked wrong when
+  it was right.
+- **How it was diagnosed:** the two `PROMPT_INJECTION` "misses" on pool A; dumping them showed the interleaved refusal.
+- **Fix:** the pair is one atomic block until the transcript is flattened.
+- **Verification:** pool A injection recall 1.000 and the generator is still deterministic for a seed.
+
+## Incident 9: repository hygiene: `git add -A` committed a reference zip
+
+- **What was wrong:** the AI ran `git add -A` in a folder that also held the candidate's `voiceguard.zip` (an earlier
+  prototype), so a 180 KB binary entered the first commits.
+- **How it was diagnosed:** the file listing of a fresh `git clone` made for the Docker timing run.
+- **Fix:** untracked and ignored (`*.zip`). History was deliberately not rewritten (no remote, no functional impact).
+- **Verification:** `git ls-files | grep zip` is empty.
+
+## Incident 10: benchmark script crashed on a category with positives but no predictions
+
+- **Where:** `benchmarks/detection.py` `prf`.
+- **What was wrong:** F1 was computed from precision and recall and returned `None` when precision was undefined (zero
+  predictions), which then broke the macro average. Pool C has a category with exactly that property.
+- **Fix:** F1 = 2TP/(2TP+FP+FN), defined (and 0) in that case. **Verification:** pool C benchmark completes.

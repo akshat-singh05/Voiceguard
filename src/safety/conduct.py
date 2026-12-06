@@ -284,7 +284,9 @@ class AbuseDetector:
                 toks = _merge_single_letters(tokenize(s.text.translate(_LEET)))
                 seen = False
                 for kind, word, i in self._lexicon(toks):
-                    directed = any_in(toks, i - 4, i + 5, _DIRECTED)
+                    # aimed at the customer if a second-person pronoun appears earlier in the sentence ("you are such a
+                    # fool") or right after; "there are no stupid questions" has none, so it stays context only.
+                    directed = any_in(toks, 0, i, _DIRECTED) or any_in(toks, i + 1, i + 5, _DIRECTED)
                     if not t.is_agent:
                         yield Finding(self.category, Severity.INFORMATIONAL, "rule", "abuse.customer", 0.8, t.index,
                                       t.speaker, "[customer abuse]", {"term_class": kind})
