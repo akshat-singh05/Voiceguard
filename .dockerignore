@@ -1,0 +1,14 @@
+.git
+.gitignore
+.hypothesis
+.pytest_cache
+__pycache__
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+data
+docs
+benchmarks/results
+.venv
+venv
