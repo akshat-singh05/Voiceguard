@@ -2,7 +2,7 @@
 **Candidate Name:** Akshat Singh
 **Institution & Roll Identifier:** VIT Vellore | 23BKT0005
 **GitHub Repository Link:** https://github.com/akshat-singh05/Voiceguard
-**Target Commit Hash:** [TO BE FILLED AT FREEZE]
+**Target Commit Hash:** d66416765f3b0cf0721699dd7a3bfaf94ec8bbb3 (code freeze; the next commit only records this hash)
 
 ## 1. Problem Definition
 Autonomous voice agents handle ~100,000 calls/day (1.16/s average). They can leak card numbers or OTPs, make unauthorised commitments, give unsafe advice, abuse customers, skip required procedures, or be hijacked by prompt injection. Every call must be audited, scored and evidenced, and no violation may be silently lost despite duplicates, crashes, bad input or AI-service failure. "Voice" means text transcripts, not audio.
