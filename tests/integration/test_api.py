@@ -180,3 +180,19 @@ def test_background_worker_pool_processes_end_to_end(tmp_path):
         o = c.get("/api/v1/analytics/overview").json()
         assert o["evaluated"] == 30 and o["queue_depth"] == 0
         assert c.get("/api/v1/invariants", params={"verify": "true"}).json()["verification"]["ok"]
+
+
+def test_database_outage_on_ingest_is_503_retry_after_and_nothing_is_stored(client, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    real_write = client.app.state.db.write
+
+    def broken(*a, **k):
+        raise OperationalError("INSERT", {}, Exception("disk I/O error"))
+
+    monkeypatch.setattr(client.app.state.db, "write", broken)
+    r = post(client, make_call("o1", CLEAN_TURNS))
+    assert r.status_code == 503 and r.headers["retry-after"] == "5" and r.json()["retry"] is True
+    monkeypatch.setattr(client.app.state.db, "write", real_write)  # outage over: the same request now succeeds
+    assert post(client, make_call("o1", CLEAN_TURNS)).status_code == 201
+    assert client.get("/api/v1/analytics/overview").json()["total_calls"] == 1

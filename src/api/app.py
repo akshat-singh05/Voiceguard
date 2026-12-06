@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, R
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from sqlalchemy.exc import OperationalError
 from starlette.concurrency import run_in_threadpool
 
 from src.api import queries
@@ -309,6 +310,12 @@ def create_app(
 
     if STATIC.exists():
         app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.exception_handler(OperationalError)
+    async def db_unavailable(_: Request, exc: OperationalError):
+        # Database locked/unreachable/disk error: nothing was committed (every write is one transaction), so the
+        # client may safely retry the same request; duplicates are idempotent.
+        return JSONResponse({"error": "database_unavailable", "retry": True}, status_code=503, headers={"Retry-After": "5"})
 
     @app.exception_handler(Exception)
     async def unhandled(_: Request, exc: Exception):  # never leak internals; log is in the server output
