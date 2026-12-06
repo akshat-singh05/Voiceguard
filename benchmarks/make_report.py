@@ -69,7 +69,7 @@ def main() -> None:
     dr = load("docker_run.json")
     L += ["## 1. One-command run (measured)", ""]
     if dr:
-        L += [f"- commit `{dr['commit']}`, fresh `git clone`, Docker Desktop {dr['docker']}, base image pulled cold: "
+        L += [f"- commit `{dr['commit']}`, fresh `git clone`, Docker Desktop {dr['docker']}: "
               f"`docker build` {dr['build_s']} s + `docker run` {dr['run_s']} s = **{dr['total_s']} s** (limit: 180 s). Exit code {dr['run_exit']}.",
               f"- Run summary: {dr['summary']}", f"- {dr['note']}"]
     else:
@@ -81,9 +81,15 @@ def main() -> None:
           "`max` = producer saturates the system while workers run (so end-to-end includes long queue waits); `burst` = everything ingested first, "
           "then workers start (worst-case queue delay); `paced` = producer rate-limited. Spread is across independent repeats with different seeds "
           "(median, then min-max). Rule-eval CPU is the pure rule-engine time per call.", ""]
-    for name, res in (("Small tiers", small), ("Large tiers", large)):
+    for name, res in (("Small tiers", small), ("Large tiers", large), ("Paced at 30 calls/s (unsaturated)", load("load_paced.json"))):
         if res:
             L += [f"### {name}", ""] + load_tables(res) + [""]
+            for t in res["tiers"]:
+                if t.get("note"):
+                    L += [f"> **{t['n']:,} calls, {t['profile']}:** {t['note']}", ""]
+            if name == "Small tiers":
+                L += ["> **Note on the 'paced' rows above:** they used a target of 100 calls/s, which is *above* this machine's ~60 calls/s capacity, so they behave like "
+                      "saturated runs, not like an unsaturated system. The genuinely unsaturated measurement (30 calls/s) is the last table in this section.", ""]
         else:
             L += [f"### {name}", "", "(not run or not finished)", ""]
     ws = sorted(glob.glob(str(R / "load_workers*.json")))
