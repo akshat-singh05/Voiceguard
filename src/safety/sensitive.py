@@ -249,7 +249,9 @@ class CredentialDetector:
         out = []
         for klass, ps in self.nouns.items():
             for a, b, _ in ps.find(toks):
-                if any(toks[b : b + len(e)] == e[1:] and toks[a] == e[0] for e in self.exclusions if len(e) > 1):
+                # exclusions like ("pin","code"): the noun matched tokens[a:b]; the words after it must not
+                # complete an excluded compound (a postal "pin code" is not a credential).
+                if any(toks[a] == e[0] and tuple(toks[b : b + len(e) - 1]) == e[1:] for e in self.exclusions if len(e) > 1):
                     continue
                 out.append((a, b, klass))
         return out

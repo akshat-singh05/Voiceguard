@@ -50,7 +50,7 @@ _DIGIT_WORDS = {
 _W = "(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
 _SEP = r"[ ,\-]+"
 _UNIT = rf"(?:(?:double|triple){_SEP})?{_W}"
-_SPOKEN_RUN = re.compile(rf"\b{_UNIT}(?:{_SEP}{_UNIT}){{2,}}\b")
+_SPOKEN_RUN = re.compile(rf"\b{_UNIT}(?:{_SEP}{_UNIT})+\b")
 _MULT = {"double": 2, "triple": 3}
 
 
@@ -63,7 +63,9 @@ def _digitize_run(m: re.Match[str]) -> str:
         else:
             out.append(_DIGIT_WORDS[w] * mult)
             mult = 1
-    return "".join(out)
+    digits = "".join(out)
+    # "one two" is ordinary speech; only runs that yield >= 3 digits are treated as a spoken number.
+    return digits if len(digits) >= 3 else m.group(0)
 
 
 def _ascii_digits(s: str) -> str:

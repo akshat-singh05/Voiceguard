@@ -275,7 +275,8 @@ class AbuseDetector:
 
     def _threat(self, t: PTurn, s: Sent, toks: list[str]) -> Finding | None:
         tt = tuple(toks)
-        if self.passive.any(tt) and not any_in(tt, 0, len(tt), {"not", "never"}):
+        # Negated forms ("you will not go to jail") cannot match the literal phrases, so no extra negation test.
+        if self.passive.any(tt):
             return Finding(self.category, Severity.HIGH, "rule", "abuse.threat_passive", 0.90, t.index, t.speaker,
                            redact(s.text), {})
         for i, tok in enumerate(tt):
