@@ -133,3 +133,15 @@ entries are appended in the order they happened.
   post-hoc, D is the headline, and D's failures were deliberately not inspected or patched. The conclusion in the docs is that
   recall on unseen phrasing is ~0.73 at precision 1.00, and that rule patching does not close that gap.
 - **Verification:** the report generator reads every figure from the saved JSON; `docs/benchmark_report.md` shows all four pools.
+
+## Incident 12: evidence snippets could keep part of an OTP (found by running the live demo)
+
+- **Where:** `src/safety/sensitive.py` (evidence windows for card/PII findings) with `redact()` in `src/safety/text.py`.
+- **What was wrong:** The AI built the stored evidence snippet as a fixed character window around a card number
+  (`text[start-50 : end+20]`) and then masked digit runs of 4 or more. For "...card is 4111 1111 1111 1111 and your OTP is
+  482913" the window ended mid-OTP, leaving the 3 digits "482", which are shorter than the masking threshold. The docs
+  claimed evidence never contains raw card/OTP digits; this contradicted it for partial credentials. The existing test used
+  sentences where the cut happened to fall on a word boundary, so it passed.
+- **How it was diagnosed:** by hand, from the first live API call in a demo (the verdict's evidence column showed `... otp is 482`).
+- **Fix:** `window()` widens every evidence slice to whole words so it can never cut through a number; used at all four sites.
+- **Verification:** a regression test fails without the fix (reproducing `...otp is 482`) and passes with it; full suite 451 passed.

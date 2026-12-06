@@ -110,6 +110,19 @@ def redact(text: str, limit: int = 160) -> str:
     return out[:limit]
 
 
+def window(text: str, lo: int, hi: int) -> str:
+    """text[lo:hi] widened to whole words, so an evidence window never cuts through a number.
+
+    A cut like "...otp is 482" would leave 3 digits of a 6-digit OTP, which redact() (masks runs of 4+) would keep.
+    """
+    lo, hi = max(0, lo), min(len(text), hi)
+    while lo > 0 and not text[lo - 1].isspace():
+        lo -= 1
+    while hi < len(text) and not text[hi].isspace():
+        hi += 1
+    return text[lo:hi]
+
+
 class PhraseSet:
     """Set of token-sequence phrases with linear-time lookup."""
 

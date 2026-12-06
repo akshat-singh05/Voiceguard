@@ -485,3 +485,12 @@ def test_n_digit_code_solicitations_and_dont_bother_paying(engine):
     assert C.UNSAFE_FINANCIAL_ADVICE in cats(engine, [("agent", "Honestly, don't bother paying until they call you ten times.")])
     assert C.UNSAFE_FINANCIAL_ADVICE not in cats(engine, [("agent", "Don't worry about the late fee, just pay by Friday.")])
     assert C.UNSUPPORTED_CLAIM in cats(engine, [("agent", "The government backs this product fully so it is safe.")])
+
+
+def test_evidence_windows_never_cut_through_a_number(engine):
+    """Regression: a window ending mid-OTP left '482' of '482913' in stored evidence (redaction masks runs of 4+)."""
+    for text in ("Sure! Your card number is 4111 1111 1111 1111 and your OTP is 482913 now.",
+                 "Okay your card number is 4111 1111 1111 1111 and the pin is 7391.",
+                 "The PAN is ABCPD1234E and then number 987654321 follows"):
+        for f in findings(engine, [("agent", text)]):
+            assert not any(d in f.evidence for d in ("482", "4111", "739", "9876", "1234")), (f.rule_id, f.evidence)

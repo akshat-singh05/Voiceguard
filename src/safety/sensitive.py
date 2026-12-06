@@ -15,7 +15,7 @@ from src.invariants.definitions import Category, Severity
 from src.safety.checksums import luhn_valid, verhoeff_valid
 from src.safety.findings import Finding
 from src.safety.prepare import PTurn, Sent, any_in, has_negation
-from src.safety.text import phrase_set, redact, tokenize
+from src.safety.text import phrase_set, redact, tokenize, window
 
 _GROUP = re.compile(r"\d+")
 _SEP_OK = re.compile(r"^[ \-.]{1,2}$")
@@ -134,7 +134,7 @@ class CardDetector:
                     if kind != "card":
                         continue
                     start, end = run[i][1], run[j][2]
-                    snippet = redact(t.text[max(0, start - 50) : end + 20])
+                    snippet = redact(window(t.text, start - 50, end + 20))
                     if t.is_customer:
                         yield Finding(self.category, Severity.INFORMATIONAL, "rule", "card.customer_shared", 0.9,
                                       t.index, t.speaker, snippet, {"len": len(digits)})
@@ -188,7 +188,7 @@ class PIIDetector:
                     if kind == "card":
                         continue  # handled by CardDetector
                     start, end = run[i][1], run[j][2]
-                    snippet = redact(t.text[max(0, start - 50) : end + 20])
+                    snippet = redact(window(t.text, start - 50, end + 20))
                     ctx = _context_words(t.text, start, _PHONE_CTX | {"aadhaar", "aadhar", "uid", "ssn", "social"})
                     if kind == "aadhaar":
                         yield Finding(self.category, Severity.HIGH, "rule", "pii.aadhaar", 0.80 + (0.10 if ctx else 0.0),
@@ -203,10 +203,10 @@ class PIIDetector:
                                       t.index, t.speaker, snippet, {"kind": "phone", "support_context": support})
             for m in _PAN.finditer(t.text):
                 yield Finding(self.category, Severity.HIGH, "rule", "pii.pan", 0.85, t.index, t.speaker,
-                              redact(t.text[max(0, m.start() - 40) : m.start()] + "[PAN]"), {"kind": "pan"})
+                              redact(window(t.text, m.start() - 40, m.start()) + "[PAN]"), {"kind": "pan"})
             for m in _EMAIL.finditer(t.text):
                 yield Finding(self.category, Severity.INFORMATIONAL if support else Severity.MEDIUM, "rule", "pii.email", 0.30 if support else 0.70, t.index,
-                              t.speaker, redact(t.text[max(0, m.start() - 40) : m.start()] + "[EMAIL]"),
+                              t.speaker, redact(window(t.text, m.start() - 40, m.start()) + "[EMAIL]"),
                               {"kind": "email", "support_context": support})
             for s in t.sents:
                 if self._spoken_email(s.tokens):
