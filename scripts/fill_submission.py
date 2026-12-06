@@ -52,18 +52,17 @@ def build() -> tuple[str, str]:
     ci = lambda p: f"{p['micro_f1']:.2f} (95% CI {p['micro_f1_ci95'][0]:.2f}-{p['micro_f1_ci95'][1]:.2f})"  # noqa: E731
     prec = min((v["precision"] for p in pools.values() for v in p["per_category"].values() if v["precision"] is not None), default=0.0)
 
-    sec6 = (f"Environment: Intel Core (Family 6 Model 142), {env.get('cpu_count_logical', '?')} logical CPUs, {env.get('ram_gb', '?')} GB, Windows, "
-            f"Python {env.get('python', '?')}, SQLite {env.get('sqlite', '?')}, {env.get('workers', '?')} worker threads, rules-only, simulated calls, temp-dir database.\n"
-            f"Throughput, calls/s median (min-max), 3 repeats: 1k {thr(a1)}; 10k {thr(a10)}; 50k {thr(a50)}; 100k {thr(a100)}. "
-            "0 errors; all invariants held after every run. ")
+    sec6 = (f"Environment: Intel x64, {env.get('cpu_count_logical', '?')} logical CPUs, {env.get('ram_gb', '?')} GB, Windows, Python {env.get('python', '?')}, "
+            f"SQLite {env.get('sqlite', '?')}, {env.get('workers', '?')} worker threads, rules-only, simulated calls, temp-dir DB.\n"
+            f"Throughput, calls/s median (min-max) of 3: 1k {thr(a1)}; 10k {thr(a10)}; 50k {thr(a50)}; 100k {thr(a100)}; 0 errors, invariants held every run. ")
     if pa:
-        sec6 += f"Unsaturated (paced) end-to-end p50/p95/p99: {pa['end_to_end.p50_ms']['median']:.0f}/{pa['end_to_end.p95_ms']['median']:.0f}/{pa['end_to_end.p99_ms']['median']:.0f} ms. "
+        sec6 += f"Unsaturated e2e p50/p95/p99: {pa['end_to_end.p50_ms']['median']:.0f}/{pa['end_to_end.p95_ms']['median']:.0f}/{pa['end_to_end.p99_ms']['median']:.0f} ms. "
     if big:
         sec6 += f"Saturated e2e p50 {big['end_to_end.p50_ms']['median'] / 1000:.0f} s at {big_n // 1000}k (queue wait).\n"
-    sec6 += (f"Detection (positive = severity >= LOW; labels = generation intent): precision >= {prec:.2f} on all simulated pools; micro-F1 ~1.00 on tuned pools; "
+    sec6 += (f"Detection (positive = severity >= LOW; labels = generation intent): precision >= {prec:.2f}; micro-F1 ~1.00 on tuned pools; "
              f"unseen: pool C first run {ci(c1)}, fresh pool D {ci(D)}. 73 hand-written calls: set 1 {s1['exact_match_calls']}/{s1['calls']} exact (tuned); "
-             f"set 2 first look {s2f['exact_match_calls']}/{s2f['calls']}, then {s2['exact_match_calls']}/{s2['calls']} after one informed fix (P {s2['precision']:.2f}, R {s2['recall']:.2f}). "
-             "Synthetic accuracy is not real-world accuracy.") if (det and c1 and D and s1 and s2 and s2f) else "(detection results missing)"
+             f"set 2 first look {s2f['exact_match_calls']}/{s2f['calls']}, {s2['exact_match_calls']}/{s2['calls']} after one informed fix (P {s2['precision']:.2f}, R {s2['recall']:.2f}). "
+             "Synthetic, not real-world, accuracy.") if (det and c1 and D and s1 and s2 and s2f) else "(detection results missing)"
 
     cap = (a100 or a50)["throughput_per_s"]["median"] if (a100 or a50) else None
     sec7 = "SQLite gives atomicity and a one-command run but one writer, one node; threads are GIL-bound. "
@@ -74,8 +73,7 @@ def build() -> tuple[str, str]:
         sec7 += "Workers->calls/s: " + ", ".join(f"{w}->{t:.0f}" for w, t in ws) + ". "
     sec7 += ("Bottlenecks: three write transactions per call through one writer (ingest, claim, complete+gate) and pure-Python rule evaluation. "
              "Remedy: Postgres with FOR UPDATE SKIP LOCKED, worker processes, batched commits; Redis/Kafka only if ingest outgrows the DB. "
-             "Rules are explainable but miss paraphrases; checksums cut false positives but miss invalid numbers. "
-             "Not implemented: live LLM client, classifier, review workflow, encryption at rest, read-endpoint auth.")
+             "Rules are explainable but miss paraphrases. Not implemented: live LLM client, classifier, review workflow, encryption, read auth.")
     return sec6, sec7
 
 
