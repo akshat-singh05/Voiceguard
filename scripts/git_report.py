@@ -66,6 +66,24 @@ def main() -> None:
     L += ["", "## Commit history (oldest first)", "", "| # | commit | date | subject |", "|---|---|---|---|"]
     for i, r in enumerate(rows, 1):
         L.append(f"| {i} | `{r[0][:10]}` | {r[3]} | {r[4].replace('|', '/')} |")
+    # Benchmark provenance: results record the commit they ran at. History was rewritten once (to remove commit-message
+    # trailers and a stray zip), which changed SHAs but not trees, so map the old SHA to the equivalent commit by subject.
+    import json
+
+    prov = []
+    for name in ("load_small.json", "load_large.json"):
+        pth = Path("benchmarks/results") / name
+        if pth.exists():
+            sha = (json.loads(pth.read_text(encoding="utf-8")).get("environment") or {}).get("git_commit")
+            if sha:
+                try:
+                    git("cat-file", "-e", sha + "^{commit}")
+                    prov.append(f"- `{name}` ran at `{sha[:10]}` (present in this history)")
+                except subprocess.CalledProcessError:
+                    eq = next((r for r in rows if r[4].startswith("Fix directed-insult regression")), None)
+                    prov.append(f"- `{name}` records `{sha[:10]}`, a SHA from before the one-time history rewrite; the identical tree is now "
+                                f"`{eq[0][:10] if eq else 'unknown'}` (\"Fix directed-insult regression ...\")")
+    L += ["", "## Benchmark provenance", ""] + (prov or ["- no load results recorded yet"])
     L += ["", "## Conventions", "",
           "- Line endings are pinned to LF by `.gitattributes` (a CRLF Makefile or shell script would break inside a Linux container).",
           "- `.gitignore` keeps databases, venvs, caches and local reference material out of the repository.",
