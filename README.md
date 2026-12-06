@@ -31,6 +31,23 @@ docker run --rm -v "$PWD/mydata:/in" voiceguard run --input /in/calls.jsonl --fr
   Makefile only wraps the Docker commands, which were run directly. Run `make run` and time it yourself before relying on it.
 * The test suite was run on Windows (venv) and inside the pinned Linux test image.
 
+## Execution flow
+
+```
+client/JSONL --> ingest_one: parse (tolerant) -> limits -> SHA-256 dedupe
+                   |-- invalid  -> 422, recorded in rejected_records + audit
+                   |-- same id, same hash -> 200 no-op;  same id, other hash -> 409 + audit
+                   `-- new -> ONE tx: call + job + RECEIVED->QUEUED + audit
+worker (thread) --> claim: atomic leased UPDATE...RETURNING, QUEUED->EVALUATING   (tx 1)
+                --> evaluate: rule engine [+ optional semantic evaluator], risk score   (no DB tx held)
+                --> complete (tx 2): fence on lease_token -> audit -> evaluation -> violations
+                                     -> EVALUATING->COMPLETED|NEEDS_REVIEW -> invariant gate -> COMMIT
+                    any error/uncertainty: rollback; requeue, or FAILED / NEEDS_REVIEW (never a clean pass)
+reviewer --> dashboard / REST API (read), policy + reprocess (admin)
+```
+
+Diagrams (architecture, sequence, ER) are in `docs/architecture.md`.
+
 ## What it does
 
 | Stage | Code | Notes |
