@@ -30,12 +30,13 @@ Short, honest answers plus the principle behind each. Numbers refer to `docs/ben
    invariant has an enforcement test and a detection test; disabling any checker makes its detection tests fail (mutation check).
 8. **Risk formula and weights?** `docs/risk_model.md`. Noisy-OR of category x severity x evidence; floor for deterministic CRITICAL.
    Weights are judgement, not fitted.
-9. **How is detection accuracy measured?** Three levels, all simulated or tiny: dev pool A (tuned on), pool B (contaminated), and a
-   frozen pool C of unseen phrasings evaluated once; plus 73 hand-written calls (set 1 dev, set 2 evaluated once then partly
-   patched, both labelled). **Pool C micro-F1 is the headline, not pool A/B.** Bootstrap 95% CIs resample calls only.
-10. **False positives / negatives?** Precision is high (no FPs on any simulated pool; 1 FP in 35 hand-written calls); recall on
-    unseen phrasings is the weakness (pool C ~0.74 micro-F1). FNs are paraphrases and non-English; the semantic layer is the designed
-    remedy. Evidence is shown redacted so a reviewer can triage.
+9. **How is detection accuracy measured?** Simulated pools with disjoint phrasings plus 73 hand-written calls. Pool A is tuned on, B is
+   contaminated, C was evaluated once (micro-F1 0.74) and then partly patched, and **pool D, written after the fixes, is the headline
+   (micro-F1 ~0.73, 95% CI 0.71-0.75)**. Bootstrap CIs resample calls only. See the report for the per-category tables and why fixing
+   observed misses did not generalise.
+10. **False positives / negatives?** Precision is 1.00 on every simulated pool and 1 FP in 35 untuned hand-written calls; recall on unseen
+    phrasings is the weakness (~0.73 micro-F1 on D): paraphrases, indirect solicitations, non-English. The semantic layer is the designed
+    remedy but no live LLM client is shipped. Evidence is redacted so a reviewer can triage.
 11. **DB outage?** Ingest returns 503 + `Retry-After`; nothing was committed (each write is one transaction), so a retry is safe and
     idempotent. Workers fail the attempt; if even the release fails, the lease expires and the reaper requeues (tested).
 12. **How do concurrent workers stay consistent?** `BEGIN IMMEDIATE` serialises writers; the claim is one atomic `UPDATE ... RETURNING`;
@@ -53,8 +54,9 @@ Short, honest answers plus the principle behind each. Numbers refer to `docs/ben
 
 ## Ten hard follow-ups
 
-1. *Why is pool B ~100% but pool C ~74%?* Pool B shares phrasings I added **after** looking at the hand-written dev set, so it is
-   contaminated; C was written fresh and run once with no tuning. The honest number is C.
+1. *Why are pools A/B ~100% but unseen pools ~73%?* A is what the rules were built on; B shares phrasings I added **after** looking at the
+   hand-written dev set. C (0.74 first run) and D (0.73) were written fresh. Patching C's failures raised C to 0.95 but D stayed at 0.73: the
+   gap is generalisation, not tuning effort. The honest number is D.
 2. *What if a worker commits and crashes before acknowledging?* There is no separate ack: the completion transaction *is* the
    acknowledgement (job -> DONE in the same transaction as the verdict). Either all of it is durable or none.
 3. *Do you claim exactly-once?* No. Evaluation is at-least-once (a lease can expire mid-work); **committed verdicts are exactly one

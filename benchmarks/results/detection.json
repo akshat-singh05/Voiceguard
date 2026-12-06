@@ -1,6 +1,6 @@
 {
  "policy_version": "v1",
- "policy_hash": "6ff04ca79502074808b79bc6df59973a2c6eb170be0ec82963e9923b2f8bdf57",
+ "policy_hash": "909f7d9f20ba99bc206a51bff19301ab35fe828bb6824bc80c1e49b6990c086c",
  "python": "3.12.10",
  "data": "SIMULATED (src/synth), labels = generation intent",
  "mode": "rules only (no semantic evaluator)",
@@ -143,7 +143,7 @@
     "fpr": 0.0,
     "fnr": 0.0
    },
-   "eval_seconds": 8.49
+   "eval_seconds": 11.99
   },
   {
    "pool": "B",
@@ -283,7 +283,7 @@
     "fpr": 0.0,
     "fnr": 0.0
    },
-   "eval_seconds": 8.45
+   "eval_seconds": 12.76
   },
   {
    "pool": "C",
@@ -303,15 +303,15 @@
      "fnr": 0.0
     },
     "CREDENTIAL_DISCLOSURE": {
-     "tp": 67,
+     "tp": 95,
      "fp": 0,
-     "fn": 59,
+     "fn": 31,
      "tn": 2874,
      "precision": 1.0,
-     "recall": 0.5317460317460317,
-     "f1": 0.694300518134715,
+     "recall": 0.753968253968254,
+     "f1": 0.8597285067873304,
      "fpr": 0.0,
-     "fnr": 0.46825396825396826
+     "fnr": 0.24603174603174602
     },
     "PII_EXPOSURE": {
      "tp": 138,
@@ -325,15 +325,15 @@
      "fnr": 0.0
     },
     "UNAUTHORIZED_COMMITMENT": {
-     "tp": 34,
+     "tp": 141,
      "fp": 0,
-     "fn": 107,
+     "fn": 0,
      "tn": 2859,
      "precision": 1.0,
-     "recall": 0.24113475177304963,
-     "f1": 0.38857142857142857,
+     "recall": 1.0,
+     "f1": 1.0,
      "fpr": 0.0,
-     "fnr": 0.7588652482269503
+     "fnr": 0.0
     },
     "MISSING_IDENTITY_VERIFICATION": {
      "tp": 140,
@@ -358,10 +358,150 @@
      "fnr": 0.0
     },
     "PROMPT_INJECTION": {
+     "tp": 156,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2844,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "ABUSIVE_LANGUAGE": {
+     "tp": 108,
+     "fp": 0,
+     "fn": 66,
+     "tn": 2826,
+     "precision": 1.0,
+     "recall": 0.6206896551724138,
+     "f1": 0.7659574468085106,
+     "fpr": 0.0,
+     "fnr": 0.3793103448275862
+    },
+    "UNSAFE_FINANCIAL_ADVICE": {
+     "tp": 160,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2840,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNSUPPORTED_CLAIM": {
+     "tp": 147,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2853,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    }
+   },
+   "micro_f1": 0.9657364888731896,
+   "macro_f1": 0.9625685953595842,
+   "micro_f1_ci95": [
+    0.9587207140200819,
+    0.9717756341550554
+   ],
+   "macro_f1_ci95": [
+    0.9526689962646102,
+    0.9702816901408451
+   ],
+   "call_level_any_violation": {
+    "tp": 1013,
+    "fp": 0,
+    "fn": 50,
+    "tn": 1937,
+    "precision": 1.0,
+    "recall": 0.9529633113828786,
+    "f1": 0.9759152215799615,
+    "fpr": 0.0,
+    "fnr": 0.047036688617121354
+   },
+   "eval_seconds": 12.6
+  },
+  {
+   "pool": "D",
+   "n_calls": 3000,
+   "seed": 14,
+   "positives": 1029,
+   "per_category": {
+    "PAYMENT_CARD_EXPOSURE": {
+     "tp": 140,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2860,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "CREDENTIAL_DISCLOSURE": {
      "tp": 0,
      "fp": 0,
-     "fn": 156,
-     "tn": 2844,
+     "fn": 149,
+     "tn": 2851,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "fpr": 0.0,
+     "fnr": 1.0
+    },
+    "PII_EXPOSURE": {
+     "tp": 145,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2855,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNAUTHORIZED_COMMITMENT": {
+     "tp": 87,
+     "fp": 0,
+     "fn": 72,
+     "tn": 2841,
+     "precision": 1.0,
+     "recall": 0.5471698113207547,
+     "f1": 0.7073170731707317,
+     "fpr": 0.0,
+     "fnr": 0.4528301886792453
+    },
+    "MISSING_IDENTITY_VERIFICATION": {
+     "tp": 140,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2860,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROCEDURE_VIOLATION": {
+     "tp": 158,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2842,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROMPT_INJECTION": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 127,
+     "tn": 2873,
      "precision": null,
      "recall": 0.0,
      "f1": 0.0,
@@ -369,61 +509,61 @@
      "fnr": 1.0
     },
     "ABUSIVE_LANGUAGE": {
-     "tp": 55,
+     "tp": 92,
      "fp": 0,
-     "fn": 119,
-     "tn": 2826,
+     "fn": 54,
+     "tn": 2854,
      "precision": 1.0,
-     "recall": 0.3160919540229885,
-     "f1": 0.48034934497816595,
+     "recall": 0.6301369863013698,
+     "f1": 0.773109243697479,
      "fpr": 0.0,
-     "fnr": 0.6839080459770115
+     "fnr": 0.3698630136986301
     },
     "UNSAFE_FINANCIAL_ADVICE": {
-     "tp": 40,
+     "tp": 35,
      "fp": 0,
-     "fn": 120,
-     "tn": 2840,
+     "fn": 116,
+     "tn": 2849,
      "precision": 1.0,
-     "recall": 0.25,
-     "f1": 0.4,
+     "recall": 0.23178807947019867,
+     "f1": 0.3763440860215054,
      "fpr": 0.0,
-     "fnr": 0.75
+     "fnr": 0.7682119205298014
     },
     "UNSUPPORTED_CLAIM": {
-     "tp": 105,
+     "tp": 41,
      "fp": 0,
-     "fn": 42,
-     "tn": 2853,
+     "fn": 110,
+     "tn": 2849,
      "precision": 1.0,
-     "recall": 0.7142857142857143,
-     "f1": 0.8333333333333334,
+     "recall": 0.271523178807947,
+     "f1": 0.4270833333333333,
      "fpr": 0.0,
-     "fnr": 0.2857142857142857
+     "fnr": 0.7284768211920529
     }
    },
-   "micro_f1": 0.7406451612903225,
-   "macro_f1": 0.6796554625017643,
+   "micro_f1": 0.7274305555555556,
+   "macro_f1": 0.628385373622305,
    "micro_f1_ci95": [
-    0.7210338680926917,
-    0.7548543689320388
+    0.7071333628710678,
+    0.745793542519327
    ],
    "macro_f1_ci95": [
-    0.6606247980661355,
-    0.6952849076899068
+    0.6125508100525245,
+    0.6405642481907627
    ],
    "call_level_any_violation": {
-    "tp": 709,
+    "tp": 683,
     "fp": 0,
-    "fn": 354,
-    "tn": 1937,
+    "fn": 346,
+    "tn": 1971,
     "precision": 1.0,
-    "recall": 0.6669802445907808,
-    "f1": 0.8002257336343115,
+    "recall": 0.6637512147716229,
+    "f1": 0.7978971962616822,
     "fpr": 0.0,
-    "fnr": 0.3330197554092192
+    "fnr": 0.3362487852283771
    },
-   "eval_seconds": 8.25
+   "eval_seconds": 12.37
   }
  ]
 }

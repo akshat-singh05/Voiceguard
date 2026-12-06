@@ -120,3 +120,16 @@ entries are appended in the order they happened.
 - **What was wrong:** F1 was computed from precision and recall and returned `None` when precision was undefined (zero
   predictions), which then broke the macro average. Pool C has a category with exactly that property.
 - **Fix:** F1 = 2TP/(2TP+FP+FN), defined (and 0) in that case. **Verification:** pool C benchmark completes.
+
+## Incident 11: patching the failures I could see improved the benchmark I had looked at and nothing else
+
+- **What happened:** The first frozen, unseen pool (C) scored micro-F1 0.741. The AI then generalised the engine around C's
+  failures (clause-aware negation, "write off", "disabled as requested", "N digit code", ...). Pool C rose to 0.950, which would
+  have been a flattering headline. A brand-new pool D, written *after* the fixes and before any run, scored 0.727: the fixes bought
+  nothing on unseen phrasing.
+- **Why it matters:** the improved C number is training on the test set. Reporting it as an accuracy would have been the
+  AI-generated "uninformative 100%" failure mode.
+- **What was done:** the first run is preserved (`benchmarks/results/detection_frozen_first_run.json`), C is labelled
+  post-hoc, D is the headline, and D's failures were deliberately not inspected or patched. The conclusion in the docs is that
+  recall on unseen phrasing is ~0.73 at precision 1.00, and that rule patching does not close that gap.
+- **Verification:** the report generator reads every figure from the saved JSON; `docs/benchmark_report.md` shows all four pools.

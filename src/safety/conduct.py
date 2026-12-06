@@ -106,7 +106,7 @@ class CommitmentDetector:
                     passive = (i > 0 and toks[i - 1] in self.aux) or (i > 1 and toks[i - 2] in self.aux)
                     if not (subj or passive):
                         continue
-                    explicit, bare = self._amount(toks, i - 3, i + 12)
+                    explicit, bare = self._amount(toks, i - 6, i + 12)  # "the 500 rupee charge is reversed": amount precedes the verb
                     obj_near = any_in(toks, i - 6, i + 12, self.objects)
                     full = any_in(toks, i, i + 6, self.full) and obj_near
                     strong = phrase or tok in self.strong

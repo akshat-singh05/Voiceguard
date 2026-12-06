@@ -73,7 +73,7 @@ Policy: `config/policy.v1.json` (also `POST /api/v1/policies` live). Runtime env
 
 ## Honest limitations
 
-English only; grammar/regex detection misses paraphrases (frozen unseen-phrasing pool: micro-F1 well below the tuned pools);
+English only; grammar/regex detection misses paraphrases (precision 1.00 but micro-F1 about 0.73 on unseen simulated phrasings, versus ~1.0 on the pools it was tuned on);
 no live LLM client (adapter + fake only); synthetic data; SQLite = single writer/node and threads are GIL-bound; transcripts stored
 unencrypted; read endpoints unauthenticated; NEEDS_REVIEW has no resolution workflow; evaluated calls are not re-evaluated under a newer
 policy. Full list and the 10x plan: `docs/defense.md`.

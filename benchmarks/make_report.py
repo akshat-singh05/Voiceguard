@@ -95,14 +95,26 @@ def main() -> None:
         L.append("")
 
     det = load("detection.json")
+    first = load("detection_frozen_first_run.json")
     L += ["## 3. Detection quality (SIMULATED data; rules only)", "",
-          "Positive = a finding of severity >= LOW. **Read the three pools very differently:** A is the pool the rules were developed against "
-          "(tuned: expect ~1.0); B shares phrasings that were added *after* looking at a hand-written dev set (contaminated: also ~1.0, "
-          "which is not evidence); **C was written fresh and evaluated once with no tuning, so C is the headline**. Same author wrote templates "
-          "and rules, so even C is optimistic. Bootstrap CIs resample calls and reflect sampling noise only.", ""]
+          "Positive = a finding of severity >= LOW. Four phrasing pools, **read them very differently**:", "",
+          "| pool | status | how to read it |", "|---|---|---|",
+          "| A | development: rules were built and tuned against it | expect ~1.0, not evidence |",
+          "| B | contaminated: shares phrasings added after looking at a hand-written dev set | expect ~1.0, not evidence |",
+          "| C, first run | written fresh, evaluated ONCE with no tuning (preserved in `detection_frozen_first_run.json`) | **first honest unseen number** |",
+          "| C, current | after I fixed the failures seen on C | training on the test set: not evidence |",
+          "| **D** | written fresh AFTER those fixes, before any run; its failures were not inspected or patched | **headline: unseen phrasing, final rules** |", "",
+          "The same author wrote the templates and the rules, so even D is optimistic about real calls. Bootstrap CIs resample calls and "
+          "reflect sampling noise only (not label noise or domain shift).", ""]
+    if first:
+        c1 = [p for p in first["pools"] if p["pool"] == "C"][0]
+        L += [f"**First unseen run (pool C, before any fix):** micro-F1 {c1['micro_f1']:.3f} (95% CI {c1['micro_f1_ci95'][0]:.3f}-{c1['micro_f1_ci95'][1]:.3f}), "
+              f"macro-F1 {c1['macro_f1']:.3f}. Fixing the failures seen there lifted pool C itself, but pool D (new phrasings) landed back at the same level: "
+              "**patching observed misses does not buy generalisation**; each new set of paraphrases exposes a new set of misses.", ""]
     if det:
         L.append(f"Policy `{det['policy_version']}` (hash `{det['policy_hash'][:12]}`), mode: {det['mode']}. Semantic/classifier modes are NOT reported: "
-                 "no classifier is shipped and the LLM adapter has no live client.\n")
+                 "no classifier is shipped and the LLM adapter has no live client.
+")
         for p in det["pools"]:
             L += det_table(p)
     else:
