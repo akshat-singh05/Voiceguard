@@ -25,6 +25,8 @@ from src.config import Policy, Settings, load_policy, policy_from_dict
 from src.config.store import PolicyConflict, PolicyStore
 from src.db.engine import Database
 from src.evaluation.semantic import SemanticEvaluator
+from src.config.policy import LimitsCfg
+from src.ingestion.models import parse_payload
 from src.ingestion.service import ingest_one
 from src.invariants.checker import verify_database
 from src.invariants.definitions import INVARIANTS, Category, Severity
@@ -34,6 +36,8 @@ from src.workers.worker import Metrics, WorkerPool, build_pool
 STATIC = Path(__file__).parent / "static"
 SEVERITIES = [s.name for s in Severity if s != Severity.NONE]
 MAX_BATCH = 2000
+# stored payloads were already admitted at ingest; re-parsing for display must not re-apply (possibly tighter) limits
+_ADMITTED = LimitsCfg(max_payload_bytes=10**9, max_turns=10**7, max_turn_chars=10**8)
 
 router = APIRouter(prefix="/api/v1")
 
@@ -130,6 +134,9 @@ def get_call(call_id: str, request: Request):
         c = queries.get_call(conn, call_id)
     if c is None:
         raise HTTPException(404, f"call {call_id!r} not found")
+    # normalised turns for display (the stored payload may use any of the accepted field-name variants)
+    parsed = parse_payload(c.pop("payload"), _ADMITTED)
+    c["turns"] = [{"index": t.index, "speaker": t.speaker, "text": t.text} for t in parsed.turns]
     return c
 
 

@@ -1,1 +1,163 @@
-<!doctype html><meta charset="utf-8"><title>VoiceGuard</title><body>VoiceGuard dashboard placeholder (replaced later in the build).</body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceGuard</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b2430; --mute:#667085; --line:#e4e7ec; --accent:#2f5bea;
+          --crit:#b42318; --high:#e0561d; --med:#d99a00; --low:#3b82c4; --info:#98a2b3; --ok:#12805c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1a2029; --ink:#e7ebf0; --mute:#97a1ae; --line:#2a323d; --accent:#7c9cff; } }
+  * { box-sizing:border-box } body { margin:0; font:14px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap }
+  header h1 { font-size:17px; margin:0 } .sim { background:#fff3cd; color:#7a5b00; padding:2px 8px; border-radius:10px; font-size:12px }
+  nav { display:flex; gap:4px; flex-wrap:wrap } nav button { border:0; background:none; padding:7px 12px; border-radius:6px; cursor:pointer; color:var(--mute); font:inherit }
+  nav button.on { background:var(--accent); color:#fff } main { padding:20px; max-width:1200px; margin:auto }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) } .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px }
+  .kpi b { display:block; font-size:24px } .kpi span { color:var(--mute); font-size:12px } h2 { font-size:15px; margin:22px 0 8px }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden }
+  th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top } th { color:var(--mute); font-weight:600; font-size:12px }
+  tr.click { cursor:pointer } tr.click:hover { background:rgba(127,127,127,.08) }
+  .bar { display:flex; align-items:center; gap:8px; margin:4px 0 } .bar .lbl { width:210px; font-size:12px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .bar .fill { height:14px; border-radius:3px; background:var(--accent); min-width:2px } .bar .n { font-size:12px }
+  .sev { padding:1px 7px; border-radius:9px; color:#fff; font-size:11px; font-weight:600 }
+  .CRITICAL{background:var(--crit)} .HIGH{background:var(--high)} .MEDIUM{background:var(--med)} .LOW{background:var(--low)} .INFORMATIONAL,.NONE{background:var(--info)}
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 } input,select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit }
+  .btn { padding:6px 12px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; font:inherit }
+  .turn { padding:6px 10px; margin:4px 0; border-radius:6px; background:rgba(127,127,127,.08); white-space:pre-wrap; word-break:break-word } .turn.agent,.turn.unknown { border-left:3px solid var(--accent) } .turn.hit { outline:2px solid var(--crit) }
+  .mute { color:var(--mute) } .err { color:var(--crit) } .ok { color:var(--ok); font-weight:600 } code { font-size:12px }
+</style>
+</head>
+<body>
+<header>
+  <h1>VoiceGuard</h1><span class="sim">SIMULATED data only: no real customer calls; transcripts are text, not audio</span>
+  <nav id="nav"></nav><span id="live" class="mute" style="margin-left:auto"></span>
+</header>
+<main id="main"></main>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+// DOM is built with text nodes only (never innerHTML): transcripts are untrusted input.
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const api = async (p, opt) => { const r = await fetch("/api/v1" + p, opt); if (!r.ok) throw new Error(p + " -> HTTP " + r.status); return r.json(); };
+const fmt = (x, d = 1) => x == null ? "-" : (typeof x === "number" ? (Number.isInteger(x) ? x.toLocaleString() : x.toFixed(d)) : x);
+const sev = s => el("span", { class: "sev " + (s || "NONE") }, s || "NONE");
+const kpi = (v, l) => el("div", { class: "card kpi" }, el("b", {}, fmt(v)), el("span", {}, l));
+const SEV = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"];
+const SEVVAR = { CRITICAL: "crit", HIGH: "high", MEDIUM: "med", LOW: "low", INFORMATIONAL: "info" };
+function bars(obj, order) {
+  const keys = order || Object.keys(obj), max = Math.max(1, ...keys.map(k => obj[k] || 0));
+  return el("div", {}, keys.map(k => el("div", { class: "bar" }, el("span", { class: "lbl" }, k),
+    el("span", { class: "fill", style: `width:${Math.round((obj[k] || 0) / max * 300)}px` + (SEVVAR[k] ? `;background:var(--${SEVVAR[k]})` : "") }),
+    el("span", { class: "n" }, fmt(obj[k] || 0)))));
+}
+function table(cols, rows, onclick) {
+  return el("table", {}, el("tr", {}, cols.map(c => el("th", {}, c[0]))),
+    rows.map(r => el("tr", onclick ? { class: "click", onclick: () => onclick(r) } : {}, cols.map(c => el("td", {}, c[1](r))))));
+}
+const lat = s => s ? [fmt(s.p50_ms, 1), fmt(s.p95_ms, 1), fmt(s.p99_ms, 1)].join(" / ") : "-";
+const tabs = {};
+let cur = "Overview";
+
+tabs.Overview = async m => {
+  const o = await api("/analytics/overview");
+  const cat = {}; for (const c of o.by_category) cat[c.category] = (cat[c.category] || 0) + c.n;
+  m.append(el("div", { class: "grid" }, kpi(o.total_calls, "calls stored"), kpi(o.evaluated, "evaluated"), kpi(o.queue_depth, "queue depth"),
+    kpi(o.flagged, "flagged (severity >= LOW)"), kpi(o.needs_review, "needs review"), kpi(o.by_status.FAILED || 0, "failed"),
+    kpi(o.by_severity.CRITICAL, "critical calls"), kpi(o.rejected_records, "rejected records")));
+  m.append(el("h2", {}, "Calls by severity"), bars(o.by_severity, ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL", "NONE"]));
+  m.append(el("h2", {}, "Violations by category (excluding informational)"), bars(cat, Object.keys(cat).sort((a, b) => cat[b] - cat[a])));
+  m.append(el("h2", {}, "Processing (measured on this host)"), el("div", { class: "grid" },
+    kpi(o.throughput.per_second, "calls/s (claim to last completion)"), kpi(lat(o.latency.end_to_end), "end-to-end p50/p95/p99 ms"),
+    kpi(lat(o.latency.processing), "processing p50/p95/p99 ms")));
+};
+
+tabs.Calls = async m => {
+  const state = { off: 0 }, box = el("div"), detail = el("div");
+  const inputs = {
+    q: el("input", { placeholder: "call id starts with" }), agent_id: el("input", { placeholder: "agent id" }),
+    status: el("select", {}, ["", "QUEUED", "EVALUATING", "COMPLETED", "NEEDS_REVIEW", "FAILED"].map(v => el("option", { value: v }, v || "any status"))),
+    min_severity: el("select", {}, ["", ...SEV].map(v => el("option", { value: v }, v ? ">= " + v : "any severity"))),
+    order: el("select", {}, [["recent", "newest first"], ["score", "highest risk first"]].map(([v, t]) => el("option", { value: v }, t))),
+  };
+  async function load() {
+    const p = new URLSearchParams({ limit: 25, offset: state.off });
+    for (const k in inputs) if (inputs[k].value) p.set(k, inputs[k].value);
+    const d = await api("/calls?" + p);
+    box.replaceChildren(el("div", { class: "mute" }, `${fmt(d.total)} calls`),
+      table([["call", r => r.call_id], ["agent", r => r.agent_id], ["status", r => r.status], ["severity", r => sev(r.severity)], ["risk", r => fmt(r.score)], ["findings", r => fmt(r.n_findings)], ["policy", r => r.policy_version || "-"]], d.items, r => open(r.call_id)),
+      el("div", { class: "row" }, el("button", { class: "btn", onclick: () => { state.off = Math.max(0, state.off - 25); load(); } }, "prev"),
+        el("button", { class: "btn", onclick: () => { if (state.off + 25 < d.total) { state.off += 25; load(); } } }, "next")));
+  }
+  async function open(id) {
+    const c = await api("/calls/" + encodeURIComponent(id)), ev = c.evaluation, hits = new Set((ev?.violations || []).map(v => v.turn_index));
+    // replaceChildren() neither flattens arrays nor skips null (el() does), so normalise the list first
+    detail.replaceChildren(...[el("h2", {}, "Call " + id), el("div", { class: "mute" }, `agent ${c.agent_id} | ${c.started_at || c.ingested_at} | ${c.status} | attempts ${c.job.attempts}`),
+      ev ? el("div", {}, sev(ev.severity), ` risk ${fmt(ev.score)} | policy ${ev.policy_version} | method ${ev.method} | ${ev.n_findings} findings`,
+              ev.review_reason ? el("div", { class: "err" }, "NEEDS REVIEW: " + ev.review_reason) : null) : el("div", { class: "mute" }, c.job.last_error ? "not evaluated: " + c.job.last_error : "not evaluated yet"),
+      ev && ev.violations.length ? table([["category", v => v.category], ["rule", v => v.rule_id], ["severity", v => sev(v.severity)], ["source", v => v.source], ["turn", v => v.turn_index], ["strength*", v => fmt(v.evidence_strength, 2)], ["evidence (redacted)", v => v.evidence]], ev.violations) : null,
+      ev ? el("div", { class: "mute" }, "*evidence strength is a detector heuristic, not a calibrated probability") : null,
+      el("h2", {}, "Transcript (violating turns outlined)"), c.turns.map(t => el("div", { class: "turn " + t.speaker + (hits.has(t.index) ? " hit" : "") }, el("b", {}, t.speaker + ": "), t.text)),
+      el("h2", {}, "Audit trail (append-only)"),
+      table([["#", a => a.seq], ["time", a => a.ts_iso], ["event", a => a.event_type], ["from", a => a.status_from || "-"], ["to", a => a.status_to || "-"], ["actor", a => a.actor || "-"], ["error", a => a.error || ""]], c.audit)].flat().filter(x => x != null));
+    detail.scrollIntoView({ behavior: "smooth" });
+  }
+  m.append(el("div", { class: "row" }, Object.values(inputs), el("button", { class: "btn", onclick: () => { state.off = 0; load(); } }, "Search")), box, detail);
+  await load();
+};
+
+tabs.Safety = async m => {
+  const [o, v] = await Promise.all([api("/analytics/overview"), api("/violations?limit=30&min_severity=CRITICAL")]);
+  const sevc = {}; for (const c of o.by_category) sevc[c.severity] = (sevc[c.severity] || 0) + c.n;
+  m.append(el("h2", {}, "Violations by severity"), bars(sevc, SEV));
+  m.append(el("h2", {}, "Latest CRITICAL findings (deterministic rules are the authority for CRITICAL)"),
+    table([["call", r => r.call_id], ["agent", r => r.agent_id], ["category", r => r.category], ["rule", r => r.rule_id], ["evidence (redacted)", r => r.evidence]], v.items));
+};
+
+tabs.Agents = async m => {
+  const [a, t] = await Promise.all([api("/analytics/agents"), api("/analytics/trends?bucket=day")]);
+  m.append(el("h2", {}, "Agent-wise safety (most flagged first)"),
+    table([["agent", r => r.agent_id], ["calls", r => fmt(r.calls)], ["flagged", r => fmt(r.flagged)], ["flag rate", r => r.flag_rate == null ? "-" : (r.flag_rate * 100).toFixed(1) + "%"], ["critical", r => fmt(r.critical)], ["avg risk", r => fmt(r.avg_score)], ["max risk", r => fmt(r.max_score)], ["top categories", r => r.top_categories.map(c => c.category + " x" + c.n).join(", ")]], a.items));
+  m.append(el("h2", {}, "Trend: flagged calls per day (simulated call dates)"), bars(Object.fromEntries(t.points.map(p => [p.bucket, p.flagged]))));
+};
+
+tabs.System = async m => {
+  const [p, pol, inv] = await Promise.all([api("/metrics"), api("/policies"), api("/invariants?verify=true")]);
+  m.append(el("div", { class: "grid" }, kpi(p.workers, "worker threads"), kpi(p.queue_depth, "queue depth"), kpi(Math.round(p.uptime_seconds), "uptime s"),
+    kpi(p.throughput.per_second, "calls/s measured")));
+  m.append(el("h2", {}, "Latency p50 / p95 / p99 (ms), from the jobs table"), table([["stage", r => r[0]], ["p50/p95/p99", r => r[1]]],
+    [["end-to-end (queue wait + processing)", lat(p.latency.end_to_end)], ["queue delay", lat(p.latency.queue_delay)], ["processing", lat(p.latency.processing)]]));
+  m.append(el("h2", {}, "Active policy"), el("div", {}, `version ${pol.active.version}; change live with POST /api/v1/policies (admin key). Versions: ` + pol.versions.map(v => v.version + (v.active ? "*" : "")).join(", ")));
+  const v = inv.verification;
+  m.append(el("h2", {}, "Invariants (full-database scan)"), el("div", { class: v.ok ? "ok" : "err" }, v.ok ? "ALL 10 INVARIANTS HOLD" : "VIOLATIONS: " + JSON.stringify(v.violations_by_invariant)),
+    table([["id", r => r.id], ["invariant", r => r.name], ["definition", r => r.definition]], inv.invariants));
+};
+
+tabs.Audit = async m => {
+  const box = el("div"), id = el("input", { placeholder: "call id" }), ev = el("input", { placeholder: "event e.g. EVALUATION_COMMITTED" });
+  async function load() {
+    const p = new URLSearchParams({ limit: 50 }); if (id.value) p.set("call_id", id.value); if (ev.value) p.set("event_type", ev.value);
+    const d = await api("/audit?" + p);
+    box.replaceChildren(table([["#", r => r.seq], ["time", r => r.ts_iso], ["event", r => r.event_type], ["call", r => r.call_id], ["from", r => r.status_from || "-"], ["to", r => r.status_to || "-"], ["severity", r => r.severity ? sev(r.severity) : "-"], ["risk", r => fmt(r.risk_score)], ["policy", r => r.policy_version || "-"], ["error", r => r.error || ""]], d.items));
+  }
+  m.append(el("div", { class: "row" }, id, ev, el("button", { class: "btn", onclick: load }, "Search")), box);
+  await load();
+};
+
+async function render() {
+  const m = $("#main"); m.replaceChildren();
+  try { await tabs[cur](m); $("#live").textContent = "updated " + new Date().toLocaleTimeString(); }
+  catch (e) { m.append(el("p", { class: "err" }, String(e.message || e))); }
+}
+const nav = $("#nav");
+for (const t of Object.keys(tabs)) nav.append(el("button", { onclick: ev => { cur = t; [...nav.children].forEach(b => b.classList.toggle("on", b === ev.target)); render(); } }, t));
+nav.children[0].classList.add("on");
+render(); setInterval(() => { if (cur === "Overview") render(); }, 5000);
+</script>
+</body>
+</html>
