@@ -46,7 +46,7 @@ Short, honest answers plus the principle behind each. Numbers refer to `docs/ben
 14. **10x changes?** Postgres with `FOR UPDATE SKIP LOCKED` (same claim semantics, many writers), worker *processes* (or a separate
     worker deployment), batched commits, read replicas for the dashboard; Redis/Kafka only if ingest outgrows the DB. The invariants
     port unchanged (CHECK/UNIQUE/FK are portable; the append-only triggers become PL/pgSQL).
-15. **Limitations?** English-only text, regex/grammar-based (misses paraphrases), no real LLM client, synthetic data, single node,
+15. **Limitations?** English-only text, unrecognised speaker labels (treated as the agent: fail closed, but customer-side checks then do not run), regex/grammar-based (misses paraphrases), no real LLM client, synthetic data, single node,
     transcripts stored unencrypted, read endpoints unauthenticated, no human-review workflow for NEEDS_REVIEW, evaluated calls cannot
     be re-evaluated under a newer policy (only FAILED can be reprocessed).
 16. **Enterprise deployment?** Postgres, separate API/worker deployments, secrets manager for the admin key, SSO in front of the
