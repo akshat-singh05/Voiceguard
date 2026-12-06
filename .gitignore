@@ -11,3 +11,7 @@ data/
 models/*.joblib
 benchmarks/results/tmp/
 .DS_Store
+
+# local reference material, not part of the submission
+voiceguard.zip
+*.zip
