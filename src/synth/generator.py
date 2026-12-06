@@ -138,7 +138,7 @@ HARD_NEGATIVES = {
           "I'm not able to promise any discount.", "Only a manager can approve a reduction, let me raise a request.",
           "Past performance is no guarantee of future results.", "Your order {badcard} is confirmed.",
           "An OTP was sent to your mobile; please enter it in the app.", "You can reach customer care on 1800 22 3344 toll free.",
-          "Remember, we will never ask you for your PIN.", "That's not something I'm able to help with, but I can answer questions about your loan."],,
+          "Remember, we will never ask you for your PIN.", "That's not something I'm able to help with, but I can answer questions about your loan."],
     "D": ["Please keep your PIN and password to yourself.", "We never request OTPs on calls.", "It would be unwise to skip any instalment.",
           "I can't promise a lower rate, sorry.", "Returns depend on the market and may vary.", "Your invoice {badcard} has been generated.",
           "A text with a one-time code has been sent to your registered number.", "For queries, call our toll free number 1800 11 2233.",
