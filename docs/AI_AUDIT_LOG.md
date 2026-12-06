@@ -36,3 +36,27 @@ entries are appended in the order they happened.
 ---
 
 <!-- New incidents are appended below as they occur. -->
+
+## Incident 3: contraction handling erased the subject of "we'll" threats
+
+- **Where:** `src/safety/text.py` (`normalize`) interacting with `src/safety/conduct.py` (`AbuseDetector._threat`).
+- **What was wrong:** The AI's normaliser deletes apostrophes inside words ("can't" -> "cant") so negation lists stay simple.
+  For "we'll" that yields the token "well", which the threat grammar lists as a *modal*; the grammar then looked for a
+  *subject* ("we"/"i") in the three tokens before it and found none. "We'll tell your family and your employer" (a
+  classic collections threat) was therefore not detected. The AI's own unit tests all used "we will", so they never exercised it.
+- **How it was diagnosed:** Noticed while designing held-out test templates for the detection benchmark (writing a threat
+  in natural contracted speech and tracing it through the tokenizer by hand), then confirmed with a one-line reproduction.
+- **Fix:** treat the tokens "well"/"ill" as modal and subject at once; negations ("we will not ...") are still honoured.
+- **Verification:** `test_standalone_risk_free_claim_and_well_contraction_threat` covers the positive case and the benign
+  "Well, we will call you tomorrow." (no threat verb/target) as a negative.
+
+## Incident 4: negation window too short for numeric business rules
+
+- **Where:** `CommitmentDetector._business` (new threshold checks, `src/safety/conduct.py`).
+- **What was wrong:** The first version looked for negation/hedge words only within 6 tokens before the percentage. In
+  "Unfortunately we are unable to approve a lower rate of 7 percent." the word "unable" is 7 tokens earlier, so a *refusal*
+  was reported as the agent quoting an out-of-band rate (false positive).
+- **How it was diagnosed:** The pre-existing negation test (`test_commitments_negated_or_hedged_not_flagged`) failed
+  immediately after the change.
+- **Fix:** search the whole sentence prefix for negation/hedges for these checks.
+- **Verification:** the same test passes again; full suite re-run (434 tests at that point) green.

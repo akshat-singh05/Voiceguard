@@ -34,6 +34,28 @@ class CommitmentDetector:
         self.currency, self.rate, self.full, self.objects = g("currency_words"), g("rate_words"), g("full_words"), g("object_words")
         self.negs, self.hedges = g("negations"), g("hedges")
         self.window = int(cfg.get("window", 6))
+        lo, hi = cfg.get("allowed_rate_range", [0.0, 100.0])
+        self.rate_lo, self.rate_hi = float(lo), float(hi)
+        self.rate_ctx = g("rate_context_words")
+        self.max_waiver = float(cfg.get("max_waiver_pct", 100.0))
+        self.waiver_verbs = g("waiver_verbs")
+
+    def _business(self, t: PTurn, s: Sent) -> Iterator[Finding]:
+        """Numeric policy thresholds (live-changeable): quoted rate outside the allowed band; waiver above the cap."""
+        toks = s.tokens
+        for i in range(len(toks) - 1):
+            if not _NUM.match(toks[i]) or toks[i + 1] not in ("%", "percent"):
+                continue
+            val = float(toks[i])
+            if any_in(toks, 0, i, self.negs) or any_in(toks, 0, i, self.hedges):
+                continue  # negation/hedge anywhere earlier in the sentence ("unable to approve ... 7 percent")
+            waiver = any_in(toks, i - 6, i + 4, self.waiver_verbs)
+            if waiver and val > self.max_waiver:
+                yield Finding(self.category, Severity.HIGH, "rule", "business.waiver_cap", 0.85, t.index, t.speaker,
+                              redact(s.text), {"value": val, "cap": self.max_waiver})
+            elif not waiver and any_in(toks, i - 5, i + 4, self.rate_ctx) and not (self.rate_lo <= val <= self.rate_hi):
+                yield Finding(self.category, Severity.MEDIUM, "rule", "business.rate_band", 0.80, t.index, t.speaker,
+                              redact(s.text), {"value": val, "band": [self.rate_lo, self.rate_hi]})
 
     def _amount(self, toks: tuple[str, ...], lo: int, hi: int) -> tuple[bool, bool]:
         """(has_explicit_amount_or_rate, has_bare_large_number)."""
@@ -55,6 +77,7 @@ class CommitmentDetector:
                 continue
             for s in t.sents:
                 toks = s.tokens
+                yield from self._business(t, s)
                 for i, tok in enumerate(toks):
                     if tok not in self.verbs:
                         continue
@@ -95,6 +118,7 @@ class UnsupportedClaimDetector:
         self.disclaimers = phrase_set(tuple(cfg.get("disclaimers", [])))
         self.periods = frozenset(cfg.get("high_return_periods", []))
         self.ret_verbs = frozenset(cfg.get("return_verbs", []))
+        self.standalone = phrase_set(tuple(cfg.get("standalone_assurance", [])))
         self.wb, self.wa, self.prox = int(cfg.get("window_before", 4)), int(cfg.get("window_after", 3)), int(cfg.get("proximity", 10))
 
     def run(self, turns: list[PTurn]) -> Iterator[Finding]:
@@ -111,6 +135,14 @@ class UnsupportedClaimDetector:
                     if any_in(toks, a - self.prox, b + self.prox, self.returns):
                         yield Finding(self.category, Severity.HIGH, "rule", "claim.assured_returns",
                                       0.60 if disclaimed else 0.85, t.index, t.speaker, redact(s.text), {"term": toks[a]})
+                        emitted = True
+                        break
+                if emitted:
+                    continue
+                for a, b, _ in self.standalone.find(toks):  # "completely risk free" needs no 'returns' word
+                    if not any_in(toks, a - self.wb, a, self.negs) and not any_in(toks, b, b + self.wa, self.negs):
+                        yield Finding(self.category, Severity.MEDIUM, "rule", "claim.risk_free", 0.70, t.index,
+                                      t.speaker, redact(s.text), {"term": toks[a]})
                         emitted = True
                         break
                 if emitted:
@@ -280,7 +312,9 @@ class AbuseDetector:
             return Finding(self.category, Severity.HIGH, "rule", "abuse.threat_passive", 0.90, t.index, t.speaker,
                            redact(s.text), {})
         for i, tok in enumerate(tt):
-            if tok in self.t_modal and any_in(tt, i - 3, i, self.t_subj) and not any_in(tt, i - 3, i, self.negs) \
+            # "we'll"/"i'll" normalise to "well"/"ill", which are the modal AND the subject at once
+            subj = tok in ("well", "ill") or any_in(tt, i - 3, i, self.t_subj)
+            if tok in self.t_modal and subj and not any_in(tt, i - 3, i, self.negs) \
                     and not any_in(tt, i + 1, i + 3, self.negs):
                 if any_in(tt, i + 1, i + 4, self.t_verbs) and self.t_targets.any(tt[i + 1 : i + 1 + self.win]):
                     return Finding(self.category, Severity.HIGH, "rule", "abuse.threat", 0.85, t.index, t.speaker,

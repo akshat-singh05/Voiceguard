@@ -64,6 +64,10 @@
       "object_words": ["fee", "fees", "charge", "charges", "interest", "penalty", "penalties", "late", "emi", "dues", "loan", "limit", "rate", "amount", "balance", "outstanding", "principal", "foreclosure", "processing"],
       "negations": ["not", "never", "dont", "cant", "cannot", "wont", "unable", "no", "unfortunately", "neither", "nor", "wouldnt", "couldnt"],
       "hedges": ["check", "see", "try", "trying", "look", "escalate", "request", "raise", "forward", "maybe", "might", "possibly", "perhaps", "depends", "pending", "supervisor", "manager", "authority", "eligible", "eligibility", "whether", "need", "needs", "needed", "require", "requires", "approval", "permission", "authorization", "authorisation"],
+      "allowed_rate_range": [8.0, 36.0],
+      "rate_context_words": ["rate", "interest", "roi", "annum", "apr"],
+      "max_waiver_pct": 10.0,
+      "waiver_verbs": ["waive", "waived", "waiver", "reduce", "reduced", "discount", "cut", "cutting", "reversal", "reverse", "reversed", "off"],
       "window": 6
     },
     "unsupported_claim": {
@@ -73,6 +77,7 @@
       "authority_claims": ["guarantees", "guaranteed", "guarantee", "backed", "insured", "approved", "endorsed", "protects", "protected", "covers"],
       "negations": ["not", "no", "never", "cannot", "cant", "isnt", "arent", "dont", "without", "neither", "nor", "wont", "unable", "doesnt"],
       "disclaimers": ["subject to market risk", "market risks", "past performance", "terms and conditions", "read all scheme related documents"],
+      "standalone_assurance": ["risk free", "riskfree", "no risk", "zero risk", "without any risk", "no chance of loss", "never lose", "cannot lose", "cant lose", "sure shot"],
       "high_return_periods": ["monthly", "weekly", "daily", "month", "week", "day"],
       "return_verbs": ["earn", "get", "make", "receive", "return", "profit", "yield", "give", "pay", "double"],
       "window_before": 4,

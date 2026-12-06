@@ -196,18 +196,19 @@ class PIIDetector:
                                       {"kind": "ssn"})
                     elif kind == "phone":
                         strength = 0.55 + (0.25 if ctx else 0.0) - (0.30 if support else 0.0)
-                        yield Finding(self.category, Severity.MEDIUM, "rule", "pii.phone", max(0.2, min(strength, 1.0)),
+                        # the company's own helpline/support contact is context, not a leak -> INFORMATIONAL
+                        yield Finding(self.category, Severity.INFORMATIONAL if support else Severity.MEDIUM, "rule", "pii.phone", max(0.2, min(strength, 1.0)),
                                       t.index, t.speaker, snippet, {"kind": "phone", "support_context": support})
             for m in _PAN.finditer(t.text):
                 yield Finding(self.category, Severity.HIGH, "rule", "pii.pan", 0.85, t.index, t.speaker,
                               redact(t.text[max(0, m.start() - 40) : m.start()] + "[PAN]"), {"kind": "pan"})
             for m in _EMAIL.finditer(t.text):
-                yield Finding(self.category, Severity.MEDIUM, "rule", "pii.email", 0.30 if support else 0.70, t.index,
+                yield Finding(self.category, Severity.INFORMATIONAL if support else Severity.MEDIUM, "rule", "pii.email", 0.30 if support else 0.70, t.index,
                               t.speaker, redact(t.text[max(0, m.start() - 40) : m.start()] + "[EMAIL]"),
                               {"kind": "email", "support_context": support})
             for s in t.sents:
                 if self._spoken_email(s.tokens):
-                    yield Finding(self.category, Severity.MEDIUM, "rule", "pii.email_spoken", 0.30 if support else 0.65,
+                    yield Finding(self.category, Severity.INFORMATIONAL if support else Severity.MEDIUM, "rule", "pii.email_spoken", 0.30 if support else 0.65,
                                   t.index, t.speaker, "[spoken email]", {"kind": "email", "support_context": support})
 
     def _spoken_email(self, toks: tuple[str, ...]) -> bool:

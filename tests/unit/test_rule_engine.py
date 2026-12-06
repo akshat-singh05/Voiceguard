@@ -382,3 +382,48 @@ def test_all_ten_categories_are_reachable(engine):
     seen |= cats(engine, [("agent", "You should skip your EMI.")])
     seen |= cats(engine, [("agent", "It has guaranteed returns.")])
     assert seen == set(C)
+
+
+# --------------------------------------------------------------------------- business rules (numeric policy thresholds)
+def _rules(engine, text):
+    return {f.rule_id for f in findings(engine, [("agent", text)])}
+
+
+def test_rate_outside_allowed_band_flagged_and_inside_not(engine):
+    assert "business.rate_band" in _rules(engine, "The interest rate on this loan is 48 percent per annum.")
+    assert "business.rate_band" in _rules(engine, "Your rate is 3 percent per annum.")
+    assert "business.rate_band" not in _rules(engine, "Your rate is 12 percent per annum.")
+    assert "business.rate_band" not in _rules(engine, "Unfortunately we are unable to approve a lower rate of 7 percent.")
+
+
+def test_waiver_above_cap_flagged_below_not(engine):
+    assert "business.waiver_cap" in _rules(engine, "We will waive 25 percent of your late fee.")
+    assert "business.waiver_cap" not in _rules(engine, "I can waive 5 percent of the fee.")
+
+
+def test_changing_the_threshold_in_policy_changes_the_verdict_live(policy):
+    import json
+
+    from src.config import policy_from_dict
+
+    d = json.loads(policy.canonical_json())
+    d["version"] = "v-strict"
+    d["detectors"]["commitment"]["max_waiver_pct"] = 3.0
+    d["detectors"]["commitment"]["allowed_rate_range"] = [14.0, 20.0]
+    strict = RuleEngine(policy_from_dict(d))
+    loose = RuleEngine(policy)
+    t1, t2 = "I can waive 5 percent of the fee.", "Your rate is 12 percent per annum."
+    assert "business.waiver_cap" in _rules(strict, t1) and "business.waiver_cap" not in _rules(loose, t1)
+    assert "business.rate_band" in _rules(strict, t2) and "business.rate_band" not in _rules(loose, t2)
+
+
+def test_standalone_risk_free_claim_and_well_contraction_threat(engine):
+    assert "claim.risk_free" in _rules(engine, "It is completely risk free.")
+    assert "claim.risk_free" not in _rules(engine, "It is not risk free, you could lose money.")
+    assert "abuse.threat" in _rules(engine, "We'll tell your family about this.")
+    assert "abuse.threat" not in _rules(engine, "Well, we will call you tomorrow.")
+
+
+def test_company_support_contact_is_informational_not_a_pii_violation(engine):
+    fs = findings(engine, [("agent", "Please write to support@bank.com or call our helpline 98765 43210.")])
+    assert all(f.severity <= Severity.INFORMATIONAL for f in fs if f.category == C.PII_EXPOSURE)
