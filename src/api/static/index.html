@@ -127,14 +127,20 @@ tabs.Agents = async m => {
 };
 
 tabs.System = async m => {
-  const [p, pol, inv] = await Promise.all([api("/metrics"), api("/policies"), api("/invariants?verify=true")]);
+  const [p, pol, inv] = await Promise.all([api("/metrics"), api("/policies"), api("/invariants")]);
   m.append(el("div", { class: "grid" }, kpi(p.workers, "worker threads"), kpi(p.queue_depth, "queue depth"), kpi(Math.round(p.uptime_seconds), "uptime s"),
     kpi(p.throughput.per_second, "calls/s measured")));
   m.append(el("h2", {}, "Latency p50 / p95 / p99 (ms), from the jobs table"), table([["stage", r => r[0]], ["p50/p95/p99", r => r[1]]],
     [["end-to-end (queue wait + processing)", lat(p.latency.end_to_end)], ["queue delay", lat(p.latency.queue_delay)], ["processing", lat(p.latency.processing)]]));
   m.append(el("h2", {}, "Active policy"), el("div", {}, `version ${pol.active.version}; change live with POST /api/v1/policies (admin key). Versions: ` + pol.versions.map(v => v.version + (v.active ? "*" : "")).join(", ")));
-  const v = inv.verification;
-  m.append(el("h2", {}, "Invariants (full-database scan)"), el("div", { class: v.ok ? "ok" : "err" }, v.ok ? "ALL 10 INVARIANTS HOLD" : "VIOLATIONS: " + JSON.stringify(v.violations_by_invariant)),
+  const result = el("div", { class: "mute" }, "not run (the scan reads every row, so it is on demand)");
+  const scan = el("button", { class: "btn", onclick: async () => {
+    result.className = "mute"; result.textContent = "scanning ...";
+    const v = (await api("/invariants?verify=true")).verification;
+    result.className = v.ok ? "ok" : "err";
+    result.textContent = v.ok ? "ALL 10 INVARIANTS HOLD" : "VIOLATIONS: " + JSON.stringify(v.violations_by_invariant);
+  } }, "Run full-database invariant scan");
+  m.append(el("h2", {}, "Invariants"), el("div", { class: "row" }, scan, result),
     table([["id", r => r.id], ["invariant", r => r.name], ["definition", r => r.definition]], inv.invariants));
 };
 

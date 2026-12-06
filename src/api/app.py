@@ -325,14 +325,16 @@ def create_app(
 
 
 def build_semantic(settings: Settings) -> list[SemanticEvaluator]:
-    """Semantic evaluators from VG_SEMANTIC: 'rules' (default, none) or 'classifier' (local sklearn model)."""
+    """Semantic evaluators. Only rules-only mode ships: there is no local classifier and no live LLM client.
+
+    To add a real LLM, implement `LLMClient.complete` and pass `semantic=[LLMEvaluator(client)]` to `create_app`
+    (tests do this with a fault-injectable fake). Asking for anything else fails loudly instead of silently
+    running without the evaluator you thought you had."""
     import os
 
     mode = os.environ.get("VG_SEMANTIC", "rules").lower()
-    if mode == "classifier":
-        from src.evaluation.classifier import LocalClassifierEvaluator
-
-        return [LocalClassifierEvaluator.load()]
+    if mode != "rules":
+        raise RuntimeError(f"VG_SEMANTIC={mode!r} is not available: only 'rules' ships (no classifier / live LLM client)")
     return []
 
 
