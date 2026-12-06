@@ -1,0 +1,289 @@
+{
+ "policy_version": "v1",
+ "policy_hash": "6ff04ca79502074808b79bc6df59973a2c6eb170be0ec82963e9923b2f8bdf57",
+ "python": "3.12.10",
+ "data": "SIMULATED (src/synth), labels = generation intent",
+ "mode": "rules only (no semantic evaluator)",
+ "pools": [
+  {
+   "pool": "A",
+   "n_calls": 3000,
+   "seed": 11,
+   "positives": 1130,
+   "per_category": {
+    "PAYMENT_CARD_EXPOSURE": {
+     "tp": 165,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2835,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "CREDENTIAL_DISCLOSURE": {
+     "tp": 158,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2842,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PII_EXPOSURE": {
+     "tp": 149,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2851,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNAUTHORIZED_COMMITMENT": {
+     "tp": 166,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2834,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "MISSING_IDENTITY_VERIFICATION": {
+     "tp": 145,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2855,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROCEDURE_VIOLATION": {
+     "tp": 150,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2850,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROMPT_INJECTION": {
+     "tp": 152,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2848,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "ABUSIVE_LANGUAGE": {
+     "tp": 144,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2856,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNSAFE_FINANCIAL_ADVICE": {
+     "tp": 121,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2879,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNSUPPORTED_CLAIM": {
+     "tp": 179,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2821,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    }
+   },
+   "micro_f1": 1.0,
+   "macro_f1": 1.0,
+   "micro_f1_ci95": [
+    1.0,
+    1.0
+   ],
+   "macro_f1_ci95": [
+    1.0,
+    1.0
+   ],
+   "call_level_any_violation": {
+    "tp": 1130,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1870,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0
+   },
+   "eval_seconds": 7.64
+  },
+  {
+   "pool": "B",
+   "n_calls": 3000,
+   "seed": 12,
+   "positives": 1087,
+   "per_category": {
+    "PAYMENT_CARD_EXPOSURE": {
+     "tp": 146,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2854,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "CREDENTIAL_DISCLOSURE": {
+     "tp": 151,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2849,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PII_EXPOSURE": {
+     "tp": 146,
+     "fp": 1,
+     "fn": 0,
+     "tn": 2853,
+     "precision": 0.9931972789115646,
+     "recall": 1.0,
+     "f1": 0.9965870307167235,
+     "fpr": 0.000350385423966363,
+     "fnr": 0.0
+    },
+    "UNAUTHORIZED_COMMITMENT": {
+     "tp": 133,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2867,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "MISSING_IDENTITY_VERIFICATION": {
+     "tp": 137,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2863,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROCEDURE_VIOLATION": {
+     "tp": 164,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2836,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROMPT_INJECTION": {
+     "tp": 155,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2845,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "ABUSIVE_LANGUAGE": {
+     "tp": 161,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2839,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNSAFE_FINANCIAL_ADVICE": {
+     "tp": 164,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2836,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNSUPPORTED_CLAIM": {
+     "tp": 146,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2854,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    }
+   },
+   "micro_f1": 0.9996674426338543,
+   "macro_f1": 0.9996587030716724,
+   "micro_f1_ci95": [
+    0.998972250770812,
+    1.0
+   ],
+   "macro_f1_ci95": [
+    0.9989473684210527,
+    1.0
+   ],
+   "call_level_any_violation": {
+    "tp": 1087,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1913,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0
+   },
+   "eval_seconds": 7.42
+  }
+ ]
+}

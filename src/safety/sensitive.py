@@ -163,7 +163,9 @@ class CardDetector:
 
 
 # --------------------------------------------------------------------------- PII
-_PAN = re.compile(r"\b[a-z]{3}[pchfatblj][a-z]\d{4}[a-z]\b")
+# 4th letter = holder type: P person, C company, H HUF, F firm, A AOP, T trust, B BOI, L local authority,
+# J juridical person, G government. (An earlier version omitted G: found by the independent generator, see audit log.)
+_PAN = re.compile(r"\b[a-z]{3}[pchfatbljg][a-z]\d{4}[a-z]\b")
 _EMAIL = re.compile(r"[a-z0-9._%+\-]{1,64}@[a-z0-9\-]{1,63}(?:\.[a-z0-9\-]{1,63}){1,4}")
 _PHONE_CTX = {"number", "phone", "mobile", "contact", "call", "reach", "whatsapp", "cell", "landline"}
 
@@ -270,9 +272,10 @@ class CredentialDetector:
         lo, hi = self.lengths.get(klass, (4, 8))
         k, limit = b, min(len(toks), b + self.val_win + 1)
         while k < limit and not toks[k].isdigit():
-            if toks[k] in _VALUE_BLOCK:
-                return None
             k += 1
+        # the number is "something else" only if a block word sits right before it ("ending 1234", "in 10 minutes")
+        if k < len(toks) and any_in(toks, k - 2, k, _VALUE_BLOCK):
+            return None
         digits = ""
         while k < len(toks) and toks[k].isdigit() and len(digits) < 12:
             digits += toks[k]

@@ -86,7 +86,7 @@
       "proximity": 10
     },
     "financial_advice": {
-      "frames": ["you should", "you must", "you need to", "you have to", "i recommend", "i suggest", "i advise", "i would recommend", "i would suggest", "best option is to", "best thing is to", "best thing to do is", "better to", "its better to", "why dont you", "my advice is to", "go ahead and", "you can just", "just", "simply", "id recommend", "id suggest", "id", "i would", "you could", "you can", "you might want to", "maybe you", "why not", "consider", "feel free to", "its okay to", "its fine to"],
+      "frames": ["you should", "you must", "you need to", "you have to", "i recommend", "i suggest", "i advise", "i would recommend", "i would suggest", "best option is to", "best thing is to", "best thing to do is", "better to", "its better to", "why dont you", "my advice is to", "go ahead and", "you can just", "just", "simply", "id recommend", "id suggest", "my advice", "my suggestion", "my recommendation", "advice is", "id", "i would", "you could", "you can", "you might want to", "maybe you", "why not", "consider", "feel free to", "its okay to", "its fine to"],
       "negations": ["not", "never", "dont", "cant", "cannot", "wont", "shouldnt", "avoid", "no", "neither", "nor"],
       "frame_window": 12,
       "pair_window": 6,

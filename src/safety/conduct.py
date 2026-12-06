@@ -292,7 +292,8 @@ class AbuseDetector:
                         yield Finding(self.category, Severity.HIGH, "rule", "abuse.profanity", 0.95 if directed else 0.80,
                                       t.index, t.speaker, "[abusive term redacted]", {"term_class": "strong", "directed": directed})
                     else:
-                        yield Finding(self.category, Severity.MEDIUM if directed else Severity.LOW, "rule", "abuse.insult",
+                        # an insult word NOT aimed at the customer ("there are no stupid questions") is context only
+                        yield Finding(self.category, Severity.MEDIUM if directed else Severity.INFORMATIONAL, "rule", "abuse.insult",
                                       0.75 if directed else 0.35, t.index, t.speaker, "[insult redacted]",
                                       {"term_class": "mild", "directed": directed})
                     seen = True
