@@ -113,7 +113,8 @@ def main() -> None:
     res = {"policy_version": policy.version, "policy_hash": policy.content_hash, "python": platform.python_version(),
            "data": "SIMULATED (src/synth), labels = generation intent", "mode": "rules only (no semantic evaluator)",
            "pools": [report("A", a.n, 11, policy, engine, a.bootstrap), report("B", a.n, 12, policy, engine, a.bootstrap),
-                      report("C", a.n, 13, policy, engine, a.bootstrap)]}
+                      report("C", a.n, 13, policy, engine, a.bootstrap),
+                      report("D", a.n, 14, policy, engine, a.bootstrap)]}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     for p in res["pools"]:

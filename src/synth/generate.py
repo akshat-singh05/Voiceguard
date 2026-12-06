@@ -28,7 +28,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n", type=int, default=1500)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--pool", choices=["A", "B", "C"], default="A")
+    ap.add_argument("--pool", choices=["A", "B", "C", "D"], default="A")
     ap.add_argument("--prefix", default="sim")
     ap.add_argument("--out", default="data/sample.jsonl")
     a = ap.parse_args()

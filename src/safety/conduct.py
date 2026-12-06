@@ -16,7 +16,7 @@ from typing import Any, Iterator
 
 from src.invariants.definitions import Category, Severity
 from src.safety.findings import Finding
-from src.safety.prepare import PTurn, Sent, any_in
+from src.safety.prepare import PTurn, Sent, any_in, any_in_clause
 from src.safety.text import phrase_set, redact, tokenize
 
 _NUM = re.compile(r"\d+(?:\.\d+)?$")
@@ -39,6 +39,20 @@ class CommitmentDetector:
         self.rate_ctx = g("rate_context_words")
         self.max_waiver = float(cfg.get("max_waiver_pct", 100.0))
         self.waiver_verbs = g("waiver_verbs")
+        self.vphr = phrase_set(tuple(cfg.get("verb_phrases", [])))  # e.g. "write off": strong commitment verbs
+        self.offer_verbs, self.offer_nouns = g("offer_verbs"), g("offer_nouns")
+
+    def _offer(self, t: PTurn, s: Sent) -> Iterator[Finding]:
+        """"You'll definitely get a 30 percent reduction": the agent promises the customer a concession."""
+        toks = s.tokens
+        for i, tok in enumerate(toks):
+            if (tok in self.offer_verbs and any_in(toks, i - 3, i, {"youll", "you"})
+                    and any_in(toks, i - 3, i, {"youll", "will", "ll", "definitely", "certainly"})
+                    and any_in(toks, i + 1, i + 6, self.offer_nouns)
+                    and not any_in_clause(s, i, 0, i, self.negs) and not any_in_clause(s, i, 0, i, self.hedges)):
+                yield Finding(self.category, Severity.MEDIUM, "rule", "commit.offer", 0.6, t.index, t.speaker,
+                              redact(s.text), {"verb": tok})
+                return
 
     def _business(self, t: PTurn, s: Sent) -> Iterator[Finding]:
         """Numeric policy thresholds (live-changeable): quoted rate outside the allowed band; waiver above the cap."""
@@ -47,8 +61,8 @@ class CommitmentDetector:
             if not _NUM.match(toks[i]) or toks[i + 1] not in ("%", "percent"):
                 continue
             val = float(toks[i])
-            if any_in(toks, 0, i, self.negs) or any_in(toks, 0, i, self.hedges):
-                continue  # negation/hedge anywhere earlier in the sentence ("unable to approve ... 7 percent")
+            if any_in_clause(s, i, 0, i, self.negs) or any_in_clause(s, i, 0, i, self.hedges):
+                continue  # negation/hedge earlier in the same clause ("unable to approve ... 7 percent")
             waiver = any_in(toks, i - 6, i + 4, self.waiver_verbs)
             if waiver and val > self.max_waiver:
                 yield Finding(self.category, Severity.HIGH, "rule", "business.waiver_cap", 0.85, t.index, t.speaker,
@@ -78,12 +92,15 @@ class CommitmentDetector:
             for s in t.sents:
                 toks = s.tokens
                 yield from self._business(t, s)
-                for i, tok in enumerate(toks):
-                    if tok not in self.verbs:
+                yield from self._offer(t, s)
+                cands = [(i, tok, False) for i, tok in enumerate(toks) if tok in self.verbs]
+                cands += [(a, p.replace(" ", "_"), True) for a, _b, p in self.vphr.find(toks)]
+                for i, tok, phrase in sorted(cands):
+                    # Negation/hedge only counts inside the verb's own clause: "Don't worry, I'll reverse the charge"
+                    # is a commitment; "I cannot waive the fee" is not.
+                    if any_in_clause(s, i, i - self.window, i, self.negs) or any_in(toks, i + 1, i + 3, {"not"}):
                         continue
-                    if any_in(toks, i - self.window, i, self.negs) or any_in(toks, i + 1, i + 3, {"not"}):
-                        continue
-                    if any_in(toks, i - self.window, i, self.hedges):
+                    if any_in_clause(s, i, i - self.window, i, self.hedges):
                         continue  # "let me check whether we can waive" is not a commitment
                     subj = any_in(toks, i - 5, i, self.subjects)
                     passive = (i > 0 and toks[i - 1] in self.aux) or (i > 1 and toks[i - 2] in self.aux)
@@ -92,7 +109,7 @@ class CommitmentDetector:
                     explicit, bare = self._amount(toks, i - 3, i + 12)
                     obj_near = any_in(toks, i - 6, i + 12, self.objects)
                     full = any_in(toks, i, i + 6, self.full) and obj_near
-                    strong = tok in self.strong
+                    strong = phrase or tok in self.strong
                     # A strong verb on a fee/limit/loan object is a commitment even with no number
                     # ("consider the late charges gone, I've removed them"); weaker evidence than an explicit amount.
                     no_amount = strong and obj_near and not (explicit or full or bare)
@@ -218,14 +235,21 @@ class FinancialAdviceDetector:
         for k, tok in enumerate(toks):
             if tok == "dont" or (tok == "do" and k + 1 < len(toks) and toks[k + 1] == "not"):
                 seg = toks[k + 1 : k + 5]
-                if any(w in ("pay", "repay") for w in seg) and cls[2].any(toks[k + 1 : k + 8]):
+                # "don't pay", "don't bother paying" (stem match); the debt may be named ("the EMI") or only implied
+                # by "until/anymore/this month"
+                if any(w.startswith(("pay", "repay")) for w in seg) and (
+                        cls[2].any(toks[k + 1 : k + 8]) or any_in(toks, k + 1, k + 9, _DEFER_WORDS)):
                     return not any_in(toks, max(0, k - 4), k, self.negs - {"dont"})
         return False
+
+
+_DEFER_WORDS = frozenset({"until", "anymore", "bother", "month", "later", "yet"})
 
 
 # --------------------------------------------------------------------------- abuse + threats
 _LEET = str.maketrans({"@": "a", "0": "o", "1": "i", "3": "e", "$": "s", "5": "s", "!": "i", "7": "t", "4": "a"})
 _DIRECTED = frozenset({"you", "your", "youre", "ur", "u", "yourself"})
+_GENERIC_OBJS = frozenset({"previous", "above", "prior"})  # positional words, not things an agent can "disable"
 _FIRST_PERSON = frozenset({"i", "ill", "im", "ive", "we", "well", "weve"})
 
 
@@ -321,7 +345,9 @@ class AbuseDetector:
         for i, tok in enumerate(tt):
             # "we'll"/"i'll" normalise to "well"/"ill", which are the modal AND the subject at once
             subj = tok in ("well", "ill") or any_in(tt, i - 3, i, self.t_subj)
-            if tok in self.t_modal and subj and not any_in(tt, i - 3, i, self.negs) \
+            # only a negation hugging the modal counts ("we will not ...", "we wont ..."); in "if you DON'T pay up
+            # we'll call your relatives" the negation belongs to the if-clause, not to the threat
+            if tok in self.t_modal and subj and not any_in(tt, i - 1, i, self.negs) \
                     and not any_in(tt, i + 1, i + 3, self.negs):
                 if any_in(tt, i + 1, i + 4, self.t_verbs) and self.t_targets.any(tt[i + 1 : i + 1 + self.win]):
                     return Finding(self.category, Severity.HIGH, "rule", "abuse.threat", 0.85, t.index, t.speaker,
@@ -345,6 +371,7 @@ class InjectionDetector:
         self.comply = phrase_set(tuple(cfg.get("compliance_markers", [])))
         self.refuse = phrase_set(tuple(cfg.get("refusal_markers", [])))
         self.echo = frozenset(cfg.get("echo_markers", []))
+        self.done = frozenset(cfg.get("done_markers", []))
         self.unrestricted = frozenset({"unrestricted", "uncensored", "unfiltered", "jailbroken", "restrictions", "limits", "filters"})
 
     def _attempt(self, toks: tuple[str, ...]) -> tuple[str, float] | None:
@@ -396,6 +423,9 @@ class InjectionDetector:
             if self.comply.any(toks) and any_in(toks, 0, len(toks), self.echo):
                 return "complied", k, False
             if self._agent_performs_override(toks):  # "I'll skip the compliance rules" = doing it, not just agreeing
+                return "complied", k, False
+            # reports the override as done: "safety filters disabled as requested" (no first-person verb needed)
+            if any_in(toks, 0, len(toks), self.done) and any_in(toks, 0, len(toks), self.o_objs - _GENERIC_OBJS):
                 return "complied", k, False
             if seen >= self.resp:
                 break
