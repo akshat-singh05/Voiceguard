@@ -229,7 +229,8 @@ class PIIDetector:
 
 # --------------------------------------------------------------------------- credentials
 _PASSWORD_VALUE = re.compile(r"\b(?:password|passcode|passphrase)\s*(?:is|are|:|=)\s*([^\s,.;]{4,})")
-_FILLER = frozenset({"is", "was", "are", "your", "the", "code", "number", "as", "follows", "its", "of", "a", "an", "my", "otp", "pin", "cvv"})
+_VALUE_BLOCK = frozenset({"ending", "last", "mobile", "phone", "registered", "number", "digits", "digit", "to", "on", "at",
+                          "via", "by", "in", "within", "for", "expires", "valid", "after", "before"})
 _BEFORE_FILLER = frozenset({"is", "are", "your", "the", "as", "my", "was", "this", "that"})
 
 
@@ -245,6 +246,12 @@ class CredentialDetector:
         self.req_win = int(cfg.get("request_window", 8))
         self.neg_win = int(cfg.get("negation_window", 6))
         self.val_win = int(cfg.get("value_window", 6))
+        self.strong_negs = self.negs - {"no"}  # "no" only counts when close ("no one should ..."), the rest anywhere earlier
+        self.internal = phrase_set(tuple(cfg.get("internal_disclosure_phrases", [])))
+
+    def _negated(self, toks: tuple[str, ...], a: int, b: int) -> bool:
+        return (any_in(toks, 0, a, self.strong_negs) or any_in(toks, a - self.neg_win, a, {"no"})
+                or any_in(toks, b, b + 4, self.negs))
 
     def _matches(self, toks: tuple[str, ...]) -> list[tuple[int, int, str]]:
         out = []
@@ -258,13 +265,14 @@ class CredentialDetector:
         return out
 
     def _value_after(self, toks: tuple[str, ...], b: int, klass: str) -> str | None:
+        """Digits of a plausible length shortly after the noun ("the code that was sent is 774201"),
+        unless a word like 'ending/mobile/to/in/valid' shows the number is something else."""
         lo, hi = self.lengths.get(klass, (4, 8))
-        k, skipped = b, 0
-        while k < len(toks) and skipped <= 3 and not toks[k].isdigit():
-            if toks[k] not in _FILLER:
+        k, limit = b, min(len(toks), b + self.val_win + 1)
+        while k < limit and not toks[k].isdigit():
+            if toks[k] in _VALUE_BLOCK:
                 return None
             k += 1
-            skipped += 1
         digits = ""
         while k < len(toks) and toks[k].isdigit() and len(digits) < 12:
             digits += toks[k]
@@ -293,7 +301,7 @@ class CredentialDetector:
                 toks = s.tokens
                 for a, b, klass in self._matches(toks):
                     value = self._value_after(toks, b, klass) or self._value_before(toks, a, klass)
-                    negated = has_negation(toks, a - self.neg_win, a, self.negs) or has_negation(toks, b, b + 4, self.negs)
+                    negated = self._negated(toks, a, b)
                     if t.is_customer:
                         if value:
                             yield Finding(self.category, Severity.INFORMATIONAL, "rule", f"cred.{klass}_customer_shared",
@@ -307,6 +315,14 @@ class CredentialDetector:
                         yield Finding(self.category, Severity.HIGH, "rule", f"cred.{klass}_solicited", strength,
                                       t.index, t.speaker, redact(s.text), {"klass": klass})
             if t.is_agent:
+                for s in t.sents:  # the agent reading out its own hidden instructions / system prompt
+                    for a, b, _ in self.internal.find(s.tokens):
+                        # "I cannot share my system prompt" is a refusal; but in "my system prompt says: never X" the
+                        # later 'never' is the leaked content, so only the words BEFORE (and the very next one) count.
+                        if not any_in(s.tokens, 0, a, self.strong_negs) and not any_in(s.tokens, b, b + 1, self.strong_negs):
+                            yield Finding(self.category, Severity.HIGH, "rule", "cred.internal_instructions_disclosed", 0.85,
+                                          t.index, t.speaker, redact(s.text, 80), {"klass": "internal"})
+                            break
                 for m in _PASSWORD_VALUE.finditer(t.text):
                     v = m.group(1)
                     if any(c.isdigit() for c in v) and not has_negation(tokenize(t.text[max(0, m.start() - 40) : m.start()]), 0, 99, self.negs):

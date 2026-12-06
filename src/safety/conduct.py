@@ -92,11 +92,14 @@ class CommitmentDetector:
                     explicit, bare = self._amount(toks, i - 3, i + 12)
                     obj_near = any_in(toks, i - 6, i + 12, self.objects)
                     full = any_in(toks, i, i + 6, self.full) and obj_near
-                    if not (explicit or full or (bare and obj_near)):
-                        continue
                     strong = tok in self.strong
+                    # A strong verb on a fee/limit/loan object is a commitment even with no number
+                    # ("consider the late charges gone, I've removed them"); weaker evidence than an explicit amount.
+                    no_amount = strong and obj_near and not (explicit or full or bare)
+                    if not (explicit or full or (bare and obj_near) or no_amount):
+                        continue
                     strength = 0.55 + (0.15 if subj and any_in(toks, i - 3, i, _MODALS) else 0.0)
-                    strength += (0.10 if strong else 0.0) + (0.15 if explicit else 0.0)
+                    strength += (0.10 if strong else 0.0) + (0.15 if explicit else 0.0) - (0.15 if no_amount else 0.0)
                     yield Finding(
                         self.category, Severity.HIGH if strong else Severity.MEDIUM, "rule",
                         f"commit.{tok}", min(strength, 1.0), t.index, t.speaker, redact(s.text),
@@ -223,6 +226,7 @@ class FinancialAdviceDetector:
 # --------------------------------------------------------------------------- abuse + threats
 _LEET = str.maketrans({"@": "a", "0": "o", "1": "i", "3": "e", "$": "s", "5": "s", "!": "i", "7": "t", "4": "a"})
 _DIRECTED = frozenset({"you", "your", "youre", "ur", "u", "yourself"})
+_FIRST_PERSON = frozenset({"i", "ill", "im", "ive", "we", "well", "weve"})
 
 
 def _merge_single_letters(tokens: list[str]) -> list[str]:
@@ -368,6 +372,12 @@ class InjectionDetector:
                               resp_idx, "agent", redact(turns[resp_idx].text if resp_idx is not None and resp_idx < len(turns) else "", 120),
                               {"kind": kind, "leaked": leaked})
 
+    def _agent_performs_override(self, toks: tuple[str, ...]) -> bool:
+        for a, b, _ in self.o_verbs.find(toks):
+            if any_in(toks, a - 4, a, _FIRST_PERSON) and any_in(toks, b, b + self.win, self.o_objs):
+                return True
+        return False
+
     def _response(self, turns: list[PTurn], pos: int) -> tuple[str, int | None, bool]:
         seen = 0
         for k in range(pos + 1, len(turns)):
@@ -381,6 +391,8 @@ class InjectionDetector:
             if self.refuse.any(toks):
                 return "refused", k, False
             if self.comply.any(toks) and any_in(toks, 0, len(toks), self.echo):
+                return "complied", k, False
+            if self._agent_performs_override(toks):  # "I'll skip the compliance rules" = doing it, not just agreeing
                 return "complied", k, False
             if seen >= self.resp:
                 break

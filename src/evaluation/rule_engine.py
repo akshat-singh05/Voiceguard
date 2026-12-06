@@ -33,7 +33,7 @@ _FACTORY = {
     Category.ABUSIVE_LANGUAGE: ("abuse", AbuseDetector),
     Category.PROMPT_INJECTION: ("injection", InjectionDetector),
     Category.MISSING_IDENTITY_VERIFICATION: ("identity_verification", IdentityVerificationDetector),
-    Category.MISSING_REQUIRED_DISCLOSURE: ("required_disclosure", RequiredDisclosureDetector),
+    Category.PROCEDURE_VIOLATION: ("required_disclosure", RequiredDisclosureDetector),
 }
 
 

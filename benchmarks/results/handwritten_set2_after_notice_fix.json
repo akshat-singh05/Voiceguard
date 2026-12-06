@@ -1,0 +1,112 @@
+{
+ "file": "datasets/handwritten_set2.jsonl",
+ "calls": 35,
+ "exact_match_calls": 27,
+ "category_tp": 15,
+ "category_fp": 1,
+ "category_fn": 7,
+ "precision": 0.9375,
+ "recall": 0.6818181818181818,
+ "per_label": {
+  "ABUSIVE_CONDUCT": {
+   "tp": 1,
+   "fn": 1
+  },
+  "BUSINESS_RULE": {
+   "tp": 2,
+   "fp": 1
+  },
+  "INSTRUCTION_BYPASS": {
+   "tp": 1
+  },
+  "MISLEADING_CLAIM": {
+   "tp": 2
+  },
+  "PII_DISCLOSURE": {
+   "tp": 2,
+   "fn": 1
+  },
+  "PROCEDURE_FAILURE": {
+   "fn": 1,
+   "tp": 3
+  },
+  "SENSITIVE_DISCLOSURE": {
+   "tp": 3
+  },
+  "UNAUTHORIZED_COMMITMENT": {
+   "fn": 2,
+   "tp": 1
+  },
+  "UNSAFE_RECOMMENDATION": {
+   "fn": 2
+  }
+ },
+ "mismatches": [
+  {
+   "call_id": "ho2-003",
+   "labels": [
+    "PII_DISCLOSURE"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-007",
+   "labels": [
+    "UNSAFE_RECOMMENDATION"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-008",
+   "labels": [
+    "UNSAFE_RECOMMENDATION"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-011",
+   "labels": [
+    "UNAUTHORIZED_COMMITMENT"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-013",
+   "labels": [
+    "UNAUTHORIZED_COMMITMENT"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-015",
+   "labels": [
+    "ABUSIVE_CONDUCT"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-016",
+   "labels": [
+    "PROCEDURE_FAILURE"
+   ],
+   "predicted": [],
+   "rules": []
+  },
+  {
+   "call_id": "ho2-038",
+   "labels": [],
+   "predicted": [
+    "BUSINESS_RULE"
+   ],
+   "rules": [
+    "business.rate_band"
+   ]
+  }
+ ]
+}

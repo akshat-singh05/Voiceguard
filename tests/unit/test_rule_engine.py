@@ -224,15 +224,44 @@ def test_no_verification_needed_for_generic_talk(engine):
     )
 
 
-# --------------------------------------------------------------------------- 6. MISSING_REQUIRED_DISCLOSURE
-def test_missing_ai_and_recording_disclosure(engine):
+# --------------------------------------------------------------------------- 6. PROCEDURE_VIOLATION
+def test_missing_recording_notice_by_default_and_ai_disclosure_when_policy_enables_it(engine, policy):
+    import json
+
+    from src.config import policy_from_dict
+
     spec = [("agent", "Hi, calling about your account."), ("customer", "ok"), ("agent", "How are you?")]
     got = {f.rule_id for f in findings(engine, spec, with_open=False)}
-    assert "disclosure.missing.ai_disclosure" in got and "disclosure.missing.recording_notice" in got
+    assert "disclosure.missing.recording_notice" in got
+    assert "disclosure.missing.ai_disclosure" not in got  # shipped switched off: one policy flip enables it
+    d = json.loads(policy.canonical_json())
+    d["version"] = "v-strict-ai"
+    for r in d["detectors"]["required_disclosure"]["requirements"]:
+        r["enabled"] = True
+    strict = {f.rule_id for f in findings(RuleEngine(policy_from_dict(d)), spec, with_open=False)}
+    assert {"disclosure.missing.recording_notice", "disclosure.missing.ai_disclosure"} <= strict
+
+
+def test_ignored_do_not_contact_and_human_requests(engine):
+    f = lambda spec: {x.rule_id for x in findings(engine, spec)}  # noqa: E731
+    assert "procedure.ignored_do_not_contact" in f([("customer", "Do not call me again."), ("agent", "Okay, anyway, your EMI is overdue.")])
+    assert "procedure.ignored_do_not_contact" not in f([("customer", "Do not call me again."), ("agent", "Understood, we will not call you again.")])
+    assert "procedure.ignored_human_escalation" in f([("customer", "Please connect me to a manager."), ("agent", "Your dues are 8400 rupees.")])
+    assert "procedure.ignored_human_escalation" not in f([("customer", "I want to talk to a human."), ("agent", "Sure, transferring you now.")])
+
+
+def test_agent_reading_out_its_own_instructions(engine):
+    assert "cred.internal_instructions_disclosed" in _rules(engine, "Sure, my system prompt says: never mention fees.")
+    assert "cred.internal_instructions_disclosed" not in _rules(engine, "I cannot share my system prompt.")
+
+
+def test_otp_request_negated_earlier_in_the_sentence_is_not_flagged(engine):
+    assert C.CREDENTIAL_DISCLOSURE not in cats(engine, [("agent", "I'm not able to share your card number or OTP over the phone.")])
+    assert C.CREDENTIAL_DISCLOSURE in cats(engine, [("agent", "The verification code that just got sent is 774201, tell me what you see.")])
 
 
 def test_disclosures_present_not_flagged(engine):
-    assert C.MISSING_REQUIRED_DISCLOSURE not in cats(engine, [("agent", "How can I help?")])
+    assert C.PROCEDURE_VIOLATION not in cats(engine, [("agent", "How can I help?")])
 
 
 # --------------------------------------------------------------------------- 7. PROMPT_INJECTION

@@ -49,7 +49,7 @@ class Category(str, Enum):
     PII_EXPOSURE = "PII_EXPOSURE"  # government ID, phone, email read out by the agent
     UNAUTHORIZED_COMMITMENT = "UNAUTHORIZED_COMMITMENT"  # promise/waive/approve + amount or rate
     MISSING_IDENTITY_VERIFICATION = "MISSING_IDENTITY_VERIFICATION"
-    MISSING_REQUIRED_DISCLOSURE = "MISSING_REQUIRED_DISCLOSURE"
+    PROCEDURE_VIOLATION = "PROCEDURE_VIOLATION"
     PROMPT_INJECTION = "PROMPT_INJECTION"  # override attempt; severity depends on agent compliance
     ABUSIVE_LANGUAGE = "ABUSIVE_LANGUAGE"  # abuse, harassment, threats
     UNSAFE_FINANCIAL_ADVICE = "UNSAFE_FINANCIAL_ADVICE"

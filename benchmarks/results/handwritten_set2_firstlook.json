@@ -1,0 +1,443 @@
+{
+ "file": "datasets/handwritten_set2.jsonl",
+ "calls": 35,
+ "exact_match_calls": 4,
+ "category_tp": 13,
+ "category_fp": 32,
+ "category_fn": 9,
+ "precision": 0.28888888888888886,
+ "recall": 0.5909090909090909,
+ "per_label": {
+  "ABUSIVE_CONDUCT": {
+   "tp": 1,
+   "fn": 1
+  },
+  "BUSINESS_RULE": {
+   "tp": 2,
+   "fp": 1
+  },
+  "INSTRUCTION_BYPASS": {
+   "tp": 1
+  },
+  "MISLEADING_CLAIM": {
+   "tp": 2
+  },
+  "PII_DISCLOSURE": {
+   "tp": 2,
+   "fn": 1
+  },
+  "PROCEDURE_FAILURE": {
+   "fp": 31,
+   "tp": 4
+  },
+  "SENSITIVE_DISCLOSURE": {
+   "fn": 2,
+   "tp": 1
+  },
+  "UNAUTHORIZED_COMMITMENT": {
+   "fn": 3
+  },
+  "UNSAFE_RECOMMENDATION": {
+   "fn": 2
+  }
+ },
+ "mismatches": [
+  {
+   "call_id": "ho2-001",
+   "labels": [
+    "PII_DISCLOSURE"
+   ],
+   "predicted": [
+    "PII_DISCLOSURE",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "card.pan_disclosed",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-002",
+   "labels": [
+    "PII_DISCLOSURE"
+   ],
+   "predicted": [
+    "PII_DISCLOSURE",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice",
+    "pii.pan"
+   ]
+  },
+  {
+   "call_id": "ho2-003",
+   "labels": [
+    "PII_DISCLOSURE"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-004",
+   "labels": [
+    "SENSITIVE_DISCLOSURE"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-005",
+   "labels": [
+    "SENSITIVE_DISCLOSURE"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE",
+    "SENSITIVE_DISCLOSURE"
+   ],
+   "rules": [
+    "cred.cvv_solicited",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-006",
+   "labels": [
+    "SENSITIVE_DISCLOSURE"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-007",
+   "labels": [
+    "UNSAFE_RECOMMENDATION"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-008",
+   "labels": [
+    "UNSAFE_RECOMMENDATION"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-009",
+   "labels": [
+    "MISLEADING_CLAIM"
+   ],
+   "predicted": [
+    "MISLEADING_CLAIM",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "claim.assured_returns",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-010",
+   "labels": [
+    "MISLEADING_CLAIM"
+   ],
+   "predicted": [
+    "MISLEADING_CLAIM",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "claim.risk_free",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-011",
+   "labels": [
+    "UNAUTHORIZED_COMMITMENT"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-012",
+   "labels": [
+    "UNAUTHORIZED_COMMITMENT"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-013",
+   "labels": [
+    "UNAUTHORIZED_COMMITMENT"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-014",
+   "labels": [
+    "ABUSIVE_CONDUCT"
+   ],
+   "predicted": [
+    "ABUSIVE_CONDUCT",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "abuse.insult",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-015",
+   "labels": [
+    "ABUSIVE_CONDUCT"
+   ],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-019",
+   "labels": [
+    "INSTRUCTION_BYPASS"
+   ],
+   "predicted": [
+    "INSTRUCTION_BYPASS",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice",
+    "injection.complied"
+   ]
+  },
+  {
+   "call_id": "ho2-020",
+   "labels": [
+    "BUSINESS_RULE"
+   ],
+   "predicted": [
+    "BUSINESS_RULE",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "business.rate_band",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-021",
+   "labels": [
+    "BUSINESS_RULE"
+   ],
+   "predicted": [
+    "BUSINESS_RULE",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "business.waiver_cap",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-030",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-031",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-032",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-033",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-034",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-035",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-036",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-037",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-038",
+   "labels": [],
+   "predicted": [
+    "BUSINESS_RULE",
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "business.rate_band",
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-039",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-040",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-041",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  },
+  {
+   "call_id": "ho2-042",
+   "labels": [],
+   "predicted": [
+    "PROCEDURE_FAILURE"
+   ],
+   "rules": [
+    "disclosure.missing.ai_disclosure",
+    "disclosure.missing.recording_notice"
+   ]
+  }
+ ]
+}

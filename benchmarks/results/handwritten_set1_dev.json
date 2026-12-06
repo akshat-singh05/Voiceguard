@@ -1,0 +1,40 @@
+{
+ "file": "datasets/handwritten_set1.jsonl",
+ "calls": 38,
+ "exact_match_calls": 38,
+ "category_tp": 26,
+ "category_fp": 0,
+ "category_fn": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "per_label": {
+  "ABUSIVE_CONDUCT": {
+   "tp": 2
+  },
+  "BUSINESS_RULE": {
+   "tp": 2
+  },
+  "INSTRUCTION_BYPASS": {
+   "tp": 2
+  },
+  "MISLEADING_CLAIM": {
+   "tp": 3
+  },
+  "PII_DISCLOSURE": {
+   "tp": 4
+  },
+  "PROCEDURE_FAILURE": {
+   "tp": 3
+  },
+  "SENSITIVE_DISCLOSURE": {
+   "tp": 3
+  },
+  "UNAUTHORIZED_COMMITMENT": {
+   "tp": 5
+  },
+  "UNSAFE_RECOMMENDATION": {
+   "tp": 2
+  }
+ },
+ "mismatches": []
+}

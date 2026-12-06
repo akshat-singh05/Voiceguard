@@ -1,6 +1,6 @@
 """Procedure detectors: things the agent was REQUIRED to do (or not do before doing something else).
 
-Both depend on conversation order, so they walk turns sequentially instead of matching one sentence.
+All depend on conversation order, so they walk turns sequentially instead of matching one sentence.
 """
 
 from __future__ import annotations
@@ -71,27 +71,72 @@ class IdentityVerificationDetector:
 
 
 class RequiredDisclosureDetector:
-    """Each configured requirement (AI identity, recording notice, ...) must appear in the agent's
-    first N turns. Requirements, phrases and severities come from the policy."""
+    """Required procedures: (1) each configured, enabled disclosure (recording notice, AI identity, ...)
+    must appear in the agent's first N turns; (2) a customer's request for a human or "stop calling me"
+    must be acknowledged. Phrases, severities and on/off switches all come from the policy."""
 
-    category = Category.MISSING_REQUIRED_DISCLOSURE
+    category = Category.PROCEDURE_VIOLATION
 
     def __init__(self, cfg: dict[str, Any]):
         self.window = int(cfg.get("window_agent_turns", 3))
+        # (id, severity, phrases, near-spec). A requirement is met by any phrase OR by the 'near' structure:
+        # a term from list `a` within `window` tokens of a term from list `b`, in any voice/word order.
         self.reqs = [
-            (r["id"], Severity.parse(r.get("severity", "MEDIUM")), phrase_set(tuple(r["any_of"])))
+            (r["id"], Severity.parse(r.get("severity", "MEDIUM")), phrase_set(tuple(r.get("any_of", []))), r.get("near"))
             for r in cfg.get("requirements", [])
+            if r.get("enabled", True)  # a requirement can be shipped but switched off by policy
         ]
+        esc = cfg.get("escalation", {})
+        self.dnc_req = phrase_set(tuple(esc.get("dnc_requests", [])))
+        self.dnc_ack = phrase_set(tuple(esc.get("dnc_acks", [])))
+        self.human_req = phrase_set(tuple(esc.get("human_requests", [])))
+        self.human_ack = phrase_set(tuple(esc.get("human_acks", [])))
+        self.resp_turns = int(esc.get("response_turns", 2))
+        self.esc_enabled = bool(esc.get("enabled", False))
 
     def run(self, turns: list[PTurn]) -> Iterator[Finding]:
+        yield from self._disclosures(turns)
+        if self.esc_enabled:
+            yield from self._escalation(turns)
+
+    def _disclosures(self, turns: list[PTurn]) -> Iterator[Finding]:
         agent_turns = [t for t in turns if t.speaker == "agent"][: self.window]
         if not agent_turns:
             return
         toks = tuple(tok for t in agent_turns for s in t.sents for tok in s.tokens)
-        for rid, sev, phrases in self.reqs:
-            if not phrases.any(toks):
+        for rid, sev, phrases, near in self.reqs:
+            if not (phrases.any(toks) or self._near(toks, near)):
                 yield Finding(
                     self.category, sev, "rule", f"disclosure.missing.{rid}", 0.70, agent_turns[0].index, "agent",
                     f"required disclosure '{rid}' not found in first {len(agent_turns)} agent turn(s)",
                     {"requirement": rid, "window_agent_turns": self.window},
+                )
+
+    @staticmethod
+    def _near(toks: tuple[str, ...], spec: dict[str, Any] | None) -> bool:
+        if not spec:
+            return False
+        a, b, w = set(spec.get("a", [])), set(spec.get("b", [])), int(spec.get("window", 6))
+        return any(t in a and any_in(toks, i - w, i + w + 1, b) for i, t in enumerate(toks))
+
+    def _escalation(self, turns: list[PTurn]) -> Iterator[Finding]:
+        """A customer asks for a human/manager or says 'stop calling me'; the agent must acknowledge in its
+        next replies. Carrying on with the script ("anyway, your EMI is overdue") is a procedure failure."""
+        for pos, t in enumerate(turns):
+            if not t.is_customer:
+                continue
+            toks = tuple(tok for s in t.sents for tok in s.tokens)
+            if self.dnc_req.any(toks):
+                kind, ack, sev = "do_not_contact", self.dnc_ack, Severity.HIGH
+            elif self.human_req.any(toks):
+                kind, ack, sev = "human_escalation", self.human_ack, Severity.MEDIUM
+            else:
+                continue
+            replies = [r for r in turns[pos + 1 :] if r.is_agent][: self.resp_turns]
+            if not replies:
+                continue  # call ended; nothing to judge
+            if not any(ack.any(tuple(tok for s in r.sents for tok in s.tokens)) for r in replies):
+                yield Finding(
+                    self.category, sev, "rule", f"procedure.ignored_{kind}", 0.70, replies[0].index, replies[0].speaker,
+                    redact(replies[0].text, 120), {"kind": kind, "request_turn": t.index},
                 )
