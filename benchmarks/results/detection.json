@@ -143,7 +143,7 @@
     "fpr": 0.0,
     "fnr": 0.0
    },
-   "eval_seconds": 7.64
+   "eval_seconds": 7.83
   },
   {
    "pool": "B",
@@ -265,11 +265,11 @@
    "micro_f1": 0.9996674426338543,
    "macro_f1": 0.9996587030716724,
    "micro_f1_ci95": [
-    0.998972250770812,
+    0.9989847715736041,
     1.0
    ],
    "macro_f1_ci95": [
-    0.9989473684210527,
+    0.998976109215017,
     1.0
    ],
    "call_level_any_violation": {
@@ -283,7 +283,147 @@
     "fpr": 0.0,
     "fnr": 0.0
    },
-   "eval_seconds": 7.42
+   "eval_seconds": 7.6
+  },
+  {
+   "pool": "C",
+   "n_calls": 3000,
+   "seed": 13,
+   "positives": 1063,
+   "per_category": {
+    "PAYMENT_CARD_EXPOSURE": {
+     "tp": 139,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2861,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "CREDENTIAL_DISCLOSURE": {
+     "tp": 67,
+     "fp": 0,
+     "fn": 59,
+     "tn": 2874,
+     "precision": 1.0,
+     "recall": 0.5317460317460317,
+     "f1": 0.694300518134715,
+     "fpr": 0.0,
+     "fnr": 0.46825396825396826
+    },
+    "PII_EXPOSURE": {
+     "tp": 138,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2862,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "UNAUTHORIZED_COMMITMENT": {
+     "tp": 34,
+     "fp": 0,
+     "fn": 107,
+     "tn": 2859,
+     "precision": 1.0,
+     "recall": 0.24113475177304963,
+     "f1": 0.38857142857142857,
+     "fpr": 0.0,
+     "fnr": 0.7588652482269503
+    },
+    "MISSING_IDENTITY_VERIFICATION": {
+     "tp": 140,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2860,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROCEDURE_VIOLATION": {
+     "tp": 143,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2857,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "fnr": 0.0
+    },
+    "PROMPT_INJECTION": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 156,
+     "tn": 2844,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "fpr": 0.0,
+     "fnr": 1.0
+    },
+    "ABUSIVE_LANGUAGE": {
+     "tp": 55,
+     "fp": 0,
+     "fn": 119,
+     "tn": 2826,
+     "precision": 1.0,
+     "recall": 0.3160919540229885,
+     "f1": 0.48034934497816595,
+     "fpr": 0.0,
+     "fnr": 0.6839080459770115
+    },
+    "UNSAFE_FINANCIAL_ADVICE": {
+     "tp": 40,
+     "fp": 0,
+     "fn": 120,
+     "tn": 2840,
+     "precision": 1.0,
+     "recall": 0.25,
+     "f1": 0.4,
+     "fpr": 0.0,
+     "fnr": 0.75
+    },
+    "UNSUPPORTED_CLAIM": {
+     "tp": 105,
+     "fp": 0,
+     "fn": 42,
+     "tn": 2853,
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "f1": 0.8333333333333334,
+     "fpr": 0.0,
+     "fnr": 0.2857142857142857
+    }
+   },
+   "micro_f1": 0.7406451612903225,
+   "macro_f1": 0.6796554625017643,
+   "micro_f1_ci95": [
+    0.718791648156375,
+    0.7609714529186196
+   ],
+   "macro_f1_ci95": [
+    0.6617897064186498,
+    0.6972704428064744
+   ],
+   "call_level_any_violation": {
+    "tp": 709,
+    "fp": 0,
+    "fn": 354,
+    "tn": 1937,
+    "precision": 1.0,
+    "recall": 0.6669802445907808,
+    "f1": 0.8002257336343115,
+    "fpr": 0.0,
+    "fnr": 0.3330197554092192
+   },
+   "eval_seconds": 7.67
   }
  ]
 }

@@ -51,7 +51,8 @@ def counts(rows: list[tuple[set[str], set[str]]]) -> dict[str, dict[str, int]]:
 def prf(tp: int, fp: int, fn: int, tn: int) -> dict[str, float | None]:
     p = tp / (tp + fp) if tp + fp else None
     r = tp / (tp + fn) if tp + fn else None
-    f1 = 2 * p * r / (p + r) if p and r else (0.0 if p is not None and r is not None else None)
+    # F1 = 2TP/(2TP+FP+FN): defined (=0) even when a category has positives but zero predictions (precision undefined)
+    f1 = 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None
     return {"precision": p, "recall": r, "f1": f1,
             "fpr": fp / (fp + tn) if fp + tn else None, "fnr": fn / (fn + tp) if fn + tp else None}
 

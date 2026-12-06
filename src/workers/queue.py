@@ -27,6 +27,11 @@ from src.invariants.checker import InvariantFailure, PolicyLookup, verify_call
 from src.invariants.definitions import CallStatus
 
 
+# Completion cannot change a call's identity/payload/job-existence (INV-01..03: fixed at ingest, and guarded by
+# constraints + triggers), so the commit gate re-checks only the invariants that completion CAN affect.
+COMPLETION_GATE = ("INV-04", "INV-05", "INV-06", "INV-07", "INV-08", "INV-09", "INV-10")
+
+
 class LeaseLost(Exception):
     """This worker no longer owns the job (lease expired and was reclaimed). Nothing was written."""
 
@@ -248,7 +253,7 @@ def complete(
             severity=result.severity.name, risk_score=result.score, policy_version=result.policy_version,
             method=result.method, details={"review_reason": result.review_reason} if result.review_reason else None,
         )
-        failures = verify_call(conn, claim.call_pk, lookup)  # PRE-COMMIT INVARIANT GATE
+        failures = verify_call(conn, claim.call_pk, lookup, only=COMPLETION_GATE)  # PRE-COMMIT INVARIANT GATE
         if failures:
             raise InvariantBreach(failures)  # leaving the `with` block rolls everything back
     return final
