@@ -279,6 +279,43 @@
      "db_size_mb": 151.7
     }
    ]
+  },
+  {
+   "n": 100000,
+   "profile": "max",
+   "repeats": 2,
+   "aggregate": {
+    "repeats": 2,
+    "throughput_per_s": {
+     "median": 29.45,
+     "min": 27.9,
+     "max": 31.0
+    },
+    "end_to_end.p50_ms": {
+     "median": 685723.0,
+     "min": 501076.0,
+     "max": 870370.0
+    },
+    "end_to_end.p95_ms": {
+     "median": 1334555.5,
+     "min": 1302437.0,
+     "max": 1366674.0
+    },
+    "end_to_end.p99_ms": {
+     "median": 1360464.0,
+     "min": 1338369.0,
+     "max": 1382559.0
+    },
+    "error_rate": {
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "all_invariants_ok": true,
+    "all_drained": true
+   },
+   "note": "PARTIAL: stopped after 2 of 3 planned repeats (deadline); built from the progress log, which carries only throughput/e2e percentiles/error rate/invariants flag",
+   "runs": []
   }
  ]
 }
