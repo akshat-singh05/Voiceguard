@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.hypothesis/
+*.db
+*.db-wal
+*.db-shm
+data/
+models/*.joblib
+benchmarks/results/tmp/
+.DS_Store

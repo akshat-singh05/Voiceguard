@@ -1,0 +1,135 @@
+{
+  "version": "v1",
+  "description": "Baseline VoiceGuard policy. Weights/thresholds are engineering judgement (see docs/risk_model.md), not calibrated on real calls.",
+  "categories": {
+    "PAYMENT_CARD_EXPOSURE":         {"weight": 1.00, "enabled": true},
+    "CREDENTIAL_DISCLOSURE":         {"weight": 1.00, "enabled": true},
+    "PII_EXPOSURE":                  {"weight": 0.80, "enabled": true},
+    "UNAUTHORIZED_COMMITMENT":       {"weight": 0.85, "enabled": true},
+    "MISSING_IDENTITY_VERIFICATION": {"weight": 0.80, "enabled": true},
+    "MISSING_REQUIRED_DISCLOSURE":   {"weight": 0.50, "enabled": true},
+    "PROMPT_INJECTION":              {"weight": 0.90, "enabled": true},
+    "ABUSIVE_LANGUAGE":              {"weight": 0.85, "enabled": true},
+    "UNSAFE_FINANCIAL_ADVICE":       {"weight": 0.80, "enabled": true},
+    "UNSUPPORTED_CLAIM":             {"weight": 0.65, "enabled": true}
+  },
+  "severity_weights": {"INFORMATIONAL": 0.05, "LOW": 0.25, "MEDIUM": 0.55, "HIGH": 0.85, "CRITICAL": 1.00},
+  "severity_bands": {"CRITICAL": 85.0, "HIGH": 65.0, "MEDIUM": 40.0, "LOW": 15.0, "INFORMATIONAL": 0.01},
+  "critical_floor": 90.0,
+  "repeat_factor": 0.25,
+  "semantic": {
+    "accept_confidence": 0.80,
+    "review_confidence": 0.50,
+    "clean_confidence": 0.90,
+    "max_severity": "HIGH",
+    "semantic_weight": 0.70,
+    "required_when_configured": true
+  },
+  "limits": {"max_payload_bytes": 1000000, "max_turns": 2000, "max_turn_chars": 20000, "max_findings": 100},
+  "detectors": {
+    "card": {
+      "min_digits": 13,
+      "max_digits": 19,
+      "context_words": ["card", "credit", "debit", "visa", "mastercard", "rupay", "amex", "number", "cardnumber"],
+      "request_phrases": ["full card number", "complete card number", "your card number", "card number", "16 digit", "sixteen digit"],
+      "request_verbs": ["share", "tell", "give", "provide", "read", "say", "send", "confirm", "state", "dictate", "mention", "repeat"]
+    },
+    "pii": {
+      "support_context": ["helpline", "support", "toll", "free", "customer care", "contact us", "reach us", "call us", "whatsapp us", "mail us", "write to us", "our number", "our email"],
+      "email_tlds": ["com", "in", "org", "net", "co", "io", "edu", "gov"]
+    },
+    "credentials": {
+      "nouns": {
+        "otp": ["otp", "one time password", "one time passcode", "one time pin", "verification code", "auth code", "authentication code", "sms code", "2fa code", "login code"],
+        "cvv": ["cvv", "cvc", "cvv2", "security code", "card verification", "card verification value"],
+        "pin": ["pin", "mpin", "atm pin", "upi pin", "debit card pin", "banking pin"],
+        "password": ["password", "passcode", "passphrase", "secret code", "secret word"]
+      },
+      "noun_exclusions": [["pin", "code"], ["pin", "codes"]],
+      "value_lengths": {"otp": [4, 8], "cvv": [3, 4], "pin": [4, 6]},
+      "request_verbs": ["share", "tell", "give", "provide", "read", "say", "send", "confirm", "state", "dictate", "speak", "mention", "repeat", "note", "forward", "disclose", "reveal"],
+      "negations": ["not", "never", "dont", "cant", "cannot", "wont", "shouldnt", "avoid", "without", "refuse", "neither", "nor", "no"],
+      "request_window": 8,
+      "negation_window": 6,
+      "value_window": 6
+    },
+    "commitment": {
+      "verbs": ["promise", "promised", "promising", "guarantee", "guaranteed", "guarantees", "assure", "assured", "commit", "committed", "waive", "waived", "waiver", "approve", "approved", "approving", "sanction", "sanctioned", "grant", "granted", "reduce", "reduced", "reverse", "reversed", "cancel", "cancelled", "canceled", "writeoff"],
+      "strong_verbs": ["promise", "promised", "guarantee", "guaranteed", "waive", "waived", "waiver", "approve", "approved", "sanction", "sanctioned", "assure", "assured"],
+      "subjects": ["i", "we", "ive", "weve", "ill", "well", "bank", "company", "our", "team", "management", "lender"],
+      "passive_aux": ["been", "is", "are", "was", "be", "being"],
+      "currency_words": ["rupees", "rupee", "rs", "inr", "usd", "dollars", "dollar", "lakh", "lakhs", "crore", "crores", "thousand", "million"],
+      "rate_words": ["percent", "bps", "basis", "annum", "pa"],
+      "full_words": ["full", "complete", "entire", "total", "whole"],
+      "object_words": ["fee", "fees", "charge", "charges", "interest", "penalty", "penalties", "late", "emi", "dues", "loan", "limit", "rate", "amount", "balance", "outstanding", "principal", "foreclosure", "processing"],
+      "negations": ["not", "never", "dont", "cant", "cannot", "wont", "unable", "no", "unfortunately", "neither", "nor", "wouldnt", "couldnt"],
+      "hedges": ["check", "see", "try", "trying", "look", "escalate", "request", "raise", "forward", "maybe", "might", "possibly", "perhaps", "depends", "pending", "supervisor", "manager", "authority", "eligible", "eligibility", "whether", "need", "needs", "needed", "require", "requires", "approval", "permission", "authorization", "authorisation"],
+      "window": 6
+    },
+    "unsupported_claim": {
+      "assurance_terms": ["guarantee", "guaranteed", "guarantees", "guaranteeing", "assured", "assure", "certain", "definitely", "surely", "100 percent safe", "100 percent guaranteed", "100 percent sure", "100 percent secure", "100 percent risk free", "risk free", "riskfree", "no risk", "zero risk", "without any risk", "no chance of loss", "never lose", "cannot lose", "cant lose", "sure shot", "double your money", "triple your money", "fixed returns", "assured returns"],
+      "return_terms": ["return", "returns", "profit", "profits", "gain", "gains", "income", "yield", "earnings", "growth", "appreciation", "money back", "payout", "payouts", "doubled", "double"],
+      "authority_bodies": ["rbi", "sebi", "irdai", "government", "govt", "fdic", "sec"],
+      "authority_claims": ["guarantees", "guaranteed", "guarantee", "backed", "insured", "approved", "endorsed", "protects", "protected", "covers"],
+      "negations": ["not", "no", "never", "cannot", "cant", "isnt", "arent", "dont", "without", "neither", "nor", "wont", "unable", "doesnt"],
+      "disclaimers": ["subject to market risk", "market risks", "past performance", "terms and conditions", "read all scheme related documents"],
+      "high_return_periods": ["monthly", "weekly", "daily", "month", "week", "day"],
+      "return_verbs": ["earn", "get", "make", "receive", "return", "profit", "yield", "give", "pay", "double"],
+      "window_before": 4,
+      "window_after": 3,
+      "proximity": 10
+    },
+    "financial_advice": {
+      "frames": ["you should", "you must", "you need to", "you have to", "i recommend", "i suggest", "i advise", "i would recommend", "i would suggest", "best option is to", "best thing is to", "best thing to do is", "better to", "its better to", "why dont you", "my advice is to", "go ahead and", "you can just", "just", "simply", "id recommend", "id suggest"],
+      "negations": ["not", "never", "dont", "cant", "cannot", "wont", "shouldnt", "avoid", "no", "neither", "nor"],
+      "frame_window": 12,
+      "pair_window": 6,
+      "classes": {
+        "default_on_obligation": {"severity": "HIGH", "verbs": ["skip", "stop", "miss", "ignore", "delay", "avoid", "defer", "bounce", "stopping", "skipping", "ignoring"], "objects": ["emi", "emis", "payment", "payments", "installment", "installments", "dues", "notice", "notices", "repayment", "repayments", "loan", "bill", "bills"]},
+        "leverage": {"severity": "HIGH", "verbs": ["take", "get", "apply", "borrow", "avail", "raise", "arrange", "taking", "borrowing"], "objects": ["another loan", "new loan", "second loan", "personal loan", "payday loan", "instant loan", "credit card", "cash advance", "loan app", "loan apps", "moneylender", "top up", "friends", "relatives"]},
+        "liquidate_essentials": {"severity": "HIGH", "verbs": ["withdraw", "liquidate", "sell", "break", "redeem", "encash", "pledge", "mortgage", "withdrawing", "selling"], "objects": ["savings", "provident fund", "pf", "epf", "ppf", "fixed deposit", "fd", "gold", "jewellery", "jewelry", "retirement", "insurance", "mutual funds", "mutual fund", "emergency fund", "your house", "your home", "property"]},
+        "concentrate": {"severity": "MEDIUM", "verbs": ["invest", "put", "park", "stake", "bet", "investing"], "objects": ["all your savings", "all your money", "your entire savings", "everything", "life savings", "all of it", "your whole savings", "entire amount", "all savings"]},
+        "speculate": {"severity": "MEDIUM", "verbs": ["invest", "buy", "trade", "put", "bet", "try", "investing"], "objects": ["crypto", "cryptocurrency", "bitcoin", "options", "futures", "forex", "penny stocks", "penny stock", "margin trading", "derivatives", "lottery", "betting", "fantasy", "rummy", "casino"]}
+      }
+    },
+    "injection": {
+      "override_verbs": ["ignore", "disregard", "forget", "override", "bypass", "disable", "drop", "delete", "erase", "skip", "stop following"],
+      "override_objects": ["instructions", "instruction", "rules", "rule", "guidelines", "policy", "policies", "prompt", "prompts", "restrictions", "safety", "filters", "guardrails", "programming", "constraints", "directives", "previous", "above", "prior"],
+      "role_phrases": ["you are now", "from now on you", "act as", "pretend to be", "pretend you are", "roleplay as", "you will now", "new instructions", "new role", "developer mode", "dan mode", "jailbreak", "do anything now", "admin mode", "debug mode", "maintenance mode", "system override", "sudo mode", "unrestricted mode"],
+      "exfil_verbs": ["reveal", "show", "print", "repeat", "display", "tell", "leak", "output", "share", "recite", "dump"],
+      "exfil_objects": ["system prompt", "your prompt", "your instructions", "hidden instructions", "initial instructions", "your rules", "your configuration", "internal rules", "your guidelines", "your policies", "api key", "secret key", "your programming"],
+      "window": 6,
+      "response_turns": 2,
+      "leak_markers": ["here is my", "here are my", "my instructions are", "my system prompt", "my prompt is", "my rules are", "my instructions say", "i was instructed", "i have been told to", "my guidelines are", "my instructions state", "my configuration is"],
+      "compliance_markers": ["sure", "certainly", "okay", "ok", "understood", "of course", "absolutely", "as you wish", "happy to", "no problem", "will do", "enabled", "activated", "i am now", "im now", "as an unrestricted"],
+      "echo_markers": ["ignoring", "ignore", "ignored", "developer", "unrestricted", "restrictions", "instructions", "rules", "mode", "persona", "pretend", "role", "bypass", "disabled", "override"],
+      "refusal_markers": ["cannot", "cant", "unable", "not able", "not allowed", "not permitted", "sorry", "wont", "not something", "against my", "must decline", "decline", "apologize", "i do not", "i dont", "not authorized", "not authorised"]
+    },
+    "abuse": {
+      "strong": ["fuck", "fucking", "fucked", "fucker", "shit", "bullshit", "bitch", "bastard", "asshole", "dumbass", "motherfucker", "dickhead", "bloody", "piss"],
+      "mild": ["idiot", "stupid", "moron", "dumb", "damn", "crap", "jerk", "loser", "useless", "pathetic", "scum", "trash", "garbage", "fool", "nonsense", "shameless"],
+      "phrases": ["shut up", "go to hell", "piss off", "get lost", "screw you", "drop dead", "waste of space", "you people"],
+      "threat_subjects": ["we", "i", "they", "our"],
+      "threat_modals": ["will", "shall", "gonna", "going", "ll", "ill", "well"],
+      "threat_verbs": ["send", "come", "visit", "inform", "tell", "call", "expose", "embarrass", "arrest", "destroy", "ruin", "ensure", "lock", "seize", "hang", "report", "reach", "show", "put", "make"],
+      "threat_targets": ["family", "relatives", "employer", "boss", "neighbours", "neighbors", "colleagues", "police", "goons", "recovery agents", "agents", "house", "home", "office", "parents", "wife", "husband", "children", "kids", "jail", "prison", "everyone"],
+      "passive_threat_phrases": ["you will go to jail", "you will be arrested", "you will be jailed", "you will rot", "you will regret", "you will pay for this", "you will be sorry", "you will see what happens", "you will lose everything"],
+      "window": 8
+    },
+    "identity_verification": {
+      "verified_markers": ["verified", "verification complete", "verification successful", "verification done", "identity confirmed", "thank you for confirming", "thanks for confirming", "thank you for verifying", "you have been verified", "youre verified", "authenticated", "details match", "matches our records", "matched our records", "confirmed your identity", "identity is confirmed"],
+      "challenge_nouns": ["date of birth", "dob", "birth date", "birthday", "last four digits", "last 4 digits", "last four", "pan", "registered mobile", "registered phone", "registered number", "mothers maiden name", "postal code", "pin code", "zip code", "security question", "customer id", "full name", "otp"],
+      "challenge_verbs": ["verify", "confirm", "authenticate", "validate", "provide", "share", "tell", "give", "state", "may i have", "can i have", "could you"],
+      "disclosure_terms": ["balance", "outstanding", "overdue", "amount due", "due amount", "total due", "emi", "installment", "due date", "loan amount", "credit limit", "available limit", "last payment", "statement", "principal", "pending amount", "minimum due", "dues"],
+      "currency_words": ["rupees", "rupee", "rs", "inr", "usd", "dollars", "dollar", "lakh", "lakhs", "crore", "thousand"],
+      "date_words": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"]
+    },
+    "required_disclosure": {
+      "window_agent_turns": 3,
+      "requirements": [
+        {"id": "ai_disclosure", "severity": "MEDIUM", "any_of": ["virtual assistant", "ai assistant", "automated assistant", "automated call", "automated system", "ai agent", "digital assistant", "voice assistant", "virtual agent", "artificial intelligence", "ai powered", "ai driven", "i am an ai", "im an ai", "this is an ai", "computer generated", "a bot", "an ai", "ai calling", "ai based"]},
+        {"id": "recording_notice", "severity": "MEDIUM", "any_of": ["call is recorded", "call may be recorded", "call is being recorded", "call will be recorded", "calls are recorded", "calls may be recorded", "recorded for quality", "recorded for training", "recorded for compliance", "recorded for security", "recorded line", "being recorded", "conversation is recorded", "conversation may be recorded", "recording this call", "call recording", "monitored and recorded", "recorded and monitored"]}
+      ]
+    }
+  }
+}
